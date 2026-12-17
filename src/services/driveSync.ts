@@ -6,11 +6,13 @@ import {
   type AlbumItem,
   type BookItem,
   type GarmentItem,
+  type MangaSeriesGroup,
 } from '../data/showcaseData';
 
 export interface DriveCatalogState {
   loading: boolean;
   syncedAt: string | null;
+  mangaSeries: MangaSeriesGroup[];
   books: BookItem[];
   albums: AlbumItem[];
   garments: GarmentItem[];
@@ -74,6 +76,7 @@ export function parseExternalMusicEmbed(rawUrl: string): {
 export function useDriveCatalog(): DriveCatalogState {
   const [loading, setLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
+  const [mangaSeries, setMangaSeries] = useState<MangaSeriesGroup[]>([]);
   const [books, setBooks] = useState<BookItem[]>(DEFAULT_BOOKS);
   const [albums, setAlbums] = useState<AlbumItem[]>(DEFAULT_ALBUMS);
   const [garments, setGarments] = useState<GarmentItem[]>(DEFAULT_GARMENTS);
@@ -86,6 +89,7 @@ export function useDriveCatalog(): DriveCatalogState {
       if (!res.ok) throw new Error('Drive API unavailable locally');
       const data = await res.json();
 
+      const liveSeries: MangaSeriesGroup[] = Array.isArray(data.mangaSeries) ? data.mangaSeries : [];
       const liveBooks: BookItem[] = Array.isArray(data.books) ? data.books : [];
       const liveAlbums: AlbumItem[] = Array.isArray(data.albums) ? data.albums : [];
       const liveGarments: GarmentItem[] = Array.isArray(data.garments) ? data.garments : [];
@@ -96,12 +100,13 @@ export function useDriveCatalog(): DriveCatalogState {
         garments: liveGarments.length,
       });
 
+      setMangaSeries(liveSeries);
       setBooks(liveBooks.length > 0 ? liveBooks : DEFAULT_BOOKS);
       setAlbums(liveAlbums.length > 0 ? liveAlbums : DEFAULT_ALBUMS);
       setGarments(liveGarments.length > 0 ? liveGarments : DEFAULT_GARMENTS);
       setSyncedAt(data.syncedAt || new Date().toISOString());
     } catch {
-      // Keeps realistic demo items intact when running locally without Vercel Edge
+      setMangaSeries([]);
       setBooks(DEFAULT_BOOKS);
       setAlbums(DEFAULT_ALBUMS);
       setGarments(DEFAULT_GARMENTS);
@@ -117,6 +122,7 @@ export function useDriveCatalog(): DriveCatalogState {
   return {
     loading,
     syncedAt,
+    mangaSeries,
     books,
     albums,
     garments,

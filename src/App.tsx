@@ -15,7 +15,7 @@ import { useDriveCatalog } from './services/driveSync';
 import { StudioScene3D } from './components/StudioScene3D';
 import { FloatingHeader } from './components/FloatingHeader';
 import { WalkthroughSections } from './components/sections/WalkthroughSections';
-import { PdfFlipbookModal } from './components/PdfFlipbookModal';
+import { MangaRollScrollModal } from './components/MangaRollScrollModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,9 +24,10 @@ export default function App() {
   const [scrollProgressPct, setScrollProgressPct] = useState<number>(0);
   const [isAutoRoll, setIsAutoRoll] = useState<boolean>(false);
 
-  // Live Google Drive Catalog Sync (livros, musicas, roupas)
+  // Live Google Drive Catalog Sync (Mangá, livros, musicas, roupas)
   const {
     loading: isSyncingDrive,
+    mangaSeries,
     books,
     albums,
     garments,
@@ -205,6 +206,7 @@ export default function App() {
       {/* Main Scrollable Foreground Controls */}
       <main>
         <WalkthroughSections
+          mangaSeries={mangaSeries}
           books={books}
           hoveredBookIndex={hoveredBookIndex}
           onHoverBook={setHoveredBookIndex}
@@ -229,8 +231,13 @@ export default function App() {
         />
       </main>
 
-      {/* Realistic 2-Page PDF Flipbook Reader Modal */}
-      <PdfFlipbookModal book={openBook} onClose={() => setOpenBook(null)} />
+      {/* Fullscreen 3D Roll-Scroll Colorized Manga Cinema Reader */}
+      <MangaRollScrollModal
+        book={openBook}
+        allVolumes={books}
+        onSwitchVolume={setOpenBook}
+        onClose={() => setOpenBook(null)}
+      />
 
       {/* Floating WhatsApp Pill */}
       <a

@@ -17,13 +17,13 @@ export interface ChapterMeta {
 }
 
 export const CHAPTERS: ChapterMeta[] = [
-  { id: 'hero', index: 0, label: 'Início', shortLabel: '01 · Rosto 3D', accent: '#22d3ee', zStop: 0 },
-  { id: 'biblioteca', index: 1, label: 'Biblioteca 3D', shortLabel: '02 · Livros', accent: '#f59e0b', zStop: -11 },
-  { id: 'musica', index: 2, label: 'Discos & Álbuns', shortLabel: '03 · Música', accent: '#ec4899', zStop: -22 },
-  { id: 'moda', index: 3, label: 'Loja 3D Moda', shortLabel: '04 · Roupas', accent: '#38bdf8', zStop: -33 },
-  { id: 'sistemas', index: 4, label: 'Sistemas', shortLabel: '05 · Sistemas', accent: '#8b5cf6', zStop: -44 },
-  { id: 'iptv', index: 5, label: 'Meu IPTV 4K', shortLabel: '06 · IPTV 4K', accent: '#10b981', zStop: -55 },
-  { id: 'contato', index: 6, label: 'Orçamento', shortLabel: '07 · Contato', accent: '#22d3ee', zStop: -64 },
+  { id: 'hero', index: 0, label: 'Início', shortLabel: '01 · Rosto 3D', accent: '#d6b27c', zStop: 0 },
+  { id: 'biblioteca', index: 1, label: 'Mangás 3D', shortLabel: '02 · Mangás', accent: '#d6b27c', zStop: -11 },
+  { id: 'musica', index: 2, label: 'Discos & Álbuns', shortLabel: '03 · Música', accent: '#d6b27c', zStop: -22 },
+  { id: 'moda', index: 3, label: 'Loja 3D Moda', shortLabel: '04 · Roupas', accent: '#d6b27c', zStop: -33 },
+  { id: 'sistemas', index: 4, label: 'Sistemas', shortLabel: '05 · Sistemas', accent: '#d6b27c', zStop: -44 },
+  { id: 'iptv', index: 5, label: 'Meu IPTV 4K', shortLabel: '06 · IPTV 4K', accent: '#d6b27c', zStop: -55 },
+  { id: 'contato', index: 6, label: 'Orçamento', shortLabel: '07 · Contato', accent: '#d6b27c', zStop: -64 },
 ];
 
 export const BRAND_INFO = {
@@ -36,6 +36,7 @@ export const BRAND_INFO = {
   driveRootUrl:
     'https://drive.google.com/drive/folders/1sfG-75qIYONXJ44a_BfQeLbONGjSihKa?usp=sharing',
   driveFolders: {
+    manga: 'https://drive.google.com/drive/folders/1xPlrWm6-mNTC89j4H-Ovvrvxd75GEfzJ',
     livros: 'https://drive.google.com/drive/folders/1_1gOuPUnsDzlwx9h-nZBbGQEKRxmpbhv',
     musicas: 'https://drive.google.com/drive/folders/1eCn2rmXz9EsP0QVuIyLWuNdJw7GZqOkr',
     roupas: 'https://drive.google.com/drive/folders/18KU9eSAlinkGXEdv5ESoXbeJfP1wsbDV',
@@ -46,18 +47,28 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${BRAND_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/* ==================== ESTILO 01: BIBLIOTECA & LIVROS PDF 3D ==================== */
+/* ==================== ESTILO 01: ESTANTE DE MANGÁS 3D (COLORIDO + ROLL-SCROLL + DIMENSÃO) ==================== */
 export interface BookItem {
   id: string;
   title: string;
+  seriesName?: string;
   author?: string;
   filename?: string;
   coverUrl?: string | null;
   pdfUrl?: string | null;
+  imagePages?: string[];
   coverColor: string;
   accentColor: string;
+  kind?: 'manga' | 'book';
   source: 'drive' | 'demo';
   demoPages?: Array<{ heading: string; body: string; note?: string }>;
+}
+
+export interface MangaSeriesGroup {
+  id: string;
+  name: string;
+  coverUrl?: string | null;
+  chapters: BookItem[];
 }
 
 export const DEFAULT_BOOKS: BookItem[] = [
@@ -464,7 +475,7 @@ export const IPTV_DEVICES = [
 
 export const QUICK_ORDER_STYLES = [
   { id: 'site-3d-avatar', label: 'Site 3D com Personagem + Roll Scroll', eta: '10 a 18 dias' },
-  { id: 'site-biblioteca', label: 'Biblioteca 3D com PDFs do Google Drive', eta: '7 a 14 dias' },
+  { id: 'site-manga-3d', label: 'Leitor de Mangá 3D Colorido + Roll Scroll', eta: '7 a 14 dias' },
   { id: 'site-musica', label: 'Estúdio Musical 3D (Vinil/CD + Drive/Spotify)', eta: '7 a 14 dias' },
   { id: 'loja-moda-3d', label: 'Loja de Roupas 3D com Fotos Reais', eta: '10 a 18 dias' },
   { id: 'sistema-sob-medida', label: 'Sistema Web / Painel Admin / Cobrança PIX', eta: '10 a 25 dias' },

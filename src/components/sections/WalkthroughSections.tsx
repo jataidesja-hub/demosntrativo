@@ -30,11 +30,13 @@ import {
   type BookItem,
   type ChapterId,
   type GarmentItem,
+  type MangaSeriesGroup,
   type SystemStyleId,
 } from '../../data/showcaseData';
 import { MusicPlayerPanel } from '../MusicPlayerPanel';
 
 export interface WalkthroughSectionsProps {
+  mangaSeries: MangaSeriesGroup[];
   books: BookItem[];
   hoveredBookIndex: number;
   onHoverBook: (index: number) => void;
@@ -59,6 +61,7 @@ export interface WalkthroughSectionsProps {
 }
 
 export function WalkthroughSections({
+  mangaSeries,
   books,
   hoveredBookIndex,
   onHoverBook,
@@ -82,9 +85,15 @@ export function WalkthroughSections({
   onRefreshDrive,
 }: WalkthroughSectionsProps) {
   const [iptvScreens, setIptvScreens] = useState<1 | 2>(1);
+  const [selectedSeriesId, setSelectedSeriesId] = useState<string>('all');
   const [orderStyleId, setOrderStyleId] = useState<string>(QUICK_ORDER_STYLES[0].id);
   const [clientName, setClientName] = useState('');
   const [clientNote, setClientNote] = useState('');
+
+  const visibleBooks =
+    selectedSeriesId === 'all'
+      ? books
+      : mangaSeries.find((s) => s.id === selectedSeriesId)?.chapters ?? books;
 
   const safeBookIdx = Math.min(Math.max(0, hoveredBookIndex), Math.max(0, books.length - 1));
   const activeBook = books[safeBookIdx] ?? books[0];
@@ -144,8 +153,8 @@ export function WalkthroughSections({
 
             <p className="text-sm text-zinc-300 leading-relaxed">
               Role a página: a câmera afasta do meu rosto e eu caminho pela galeria apresentando
-              estilos reais de projetos — biblioteca de PDFs em 3D, discos musicais que tocam ao
-              vivo, showroom de roupas reais, sistemas e meu IPTV 4K.
+              estilos reais de projetos — estante de mangás em 3D com cor e roll-scroll, discos
+              musicais que tocam ao vivo, showroom de roupas reais, sistemas e meu IPTV 4K.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -171,8 +180,8 @@ export function WalkthroughSections({
             <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-zinc-400">
               <span className="inline-flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5 text-[#d6b27c]" />
-                {driveCounts.books} PDFs · {driveCounts.albums} Álbuns · {driveCounts.garments}{' '}
-                Roupas
+                {driveCounts.books} Mangás/PDFs · {driveCounts.albums} Álbuns ·{' '}
+                {driveCounts.garments} Roupas
               </span>
               <a
                 href={BRAND_INFO.driveRootUrl}
@@ -187,7 +196,7 @@ export function WalkthroughSections({
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 1: BIBLIOTECA & LIVROS PDF 3D ==================== */}
+      {/* ==================== CAPÍTULO 1: ESTANTE DE MANGÁS 3D (COLORIDO + ROLL-SCROLL + DIMENSÃO) ==================== */}
       <section
         id="biblioteca"
         data-chapter-id="biblioteca"
@@ -198,35 +207,70 @@ export function WalkthroughSections({
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
                 <BookOpen className="w-4 h-4" />
-                <span>Biblioteca 3D · PDFs</span>
+                <span>Mangás 3D · Cor & Dimensão</span>
               </div>
               <a
-                href={BRAND_INFO.driveFolders.livros}
+                href={BRAND_INFO.driveFolders.manga}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[10px] font-mono-num text-zinc-400 hover:text-white"
               >
-                Pasta livros <ExternalLink className="w-3 h-3" />
+                Pasta Mangá <ExternalLink className="w-3 h-3" />
               </a>
             </div>
 
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
-              Estante expansível com prévia 3D no mouse
+              Mangás com cor ao vivo, movimento Roll-Scroll e 3D
             </h2>
 
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-              Aproxime o mouse de qualquer livro na estante ao lado (ou abaixo) para ver a prévia
-              3D à frente e clique para <strong className="text-white">abrir e folhear o PDF</strong>.
-              A estante cresce automaticamente conforme você envia livros no Drive.
+              Aproxime o mouse de qualquer volume na estante 3D para ver a capa à frente e clique
+              para abrir o leitor cinematográfico: o sistema{' '}
+              <strong className="text-white">colore as páginas P&B em tempo real</strong>, extrai
+              camadas de profundidade 3D e anima cada cena no Roll-Scroll.
             </p>
 
+            {/* Series Filter Tabs (auto-populated from Mangá subfolders like Tomo) */}
+            {mangaSeries.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSeriesId('all')}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                    selectedSeriesId === 'all'
+                      ? 'bg-white text-zinc-950 border-white'
+                      : 'bg-black/40 text-zinc-400 border-white/10 hover:text-white'
+                  }`}
+                >
+                  Todos ({books.length})
+                </button>
+                {mangaSeries.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSelectedSeriesId(s.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                      selectedSeriesId === s.id
+                        ? 'bg-white text-zinc-950 border-white'
+                        : 'bg-black/40 text-zinc-400 border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {s.name} ({s.chapters.length})
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-              {books.map((bk, idx) => {
-                const active = idx === safeBookIdx;
+              {visibleBooks.map((bk) => {
+                const globalIdx = books.findIndex((item) => item.id === bk.id);
+                const active = globalIdx === safeBookIdx;
                 return (
                   <div
                     key={bk.id}
-                    onMouseEnter={() => onHoverBook(idx)}
+                    onMouseEnter={() => {
+                      if (globalIdx >= 0) onHoverBook(globalIdx);
+                    }}
                     onClick={() => onOpenBook(bk)}
                     className={`px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       active
@@ -237,11 +281,15 @@ export function WalkthroughSections({
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{bk.title}</div>
                       <div className="text-[10px] text-zinc-400 truncate">
-                        {bk.source === 'drive' ? 'PDF Real · Google Drive' : bk.author || 'Amostra'}
+                        {bk.seriesName
+                          ? `${bk.seriesName} · Cor + Roll-Scroll 3D`
+                          : bk.source === 'drive'
+                          ? 'Mangá PDF · Google Drive'
+                          : bk.author || 'Amostra 3D'}
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono-num px-2 py-0.5 rounded-md bg-white/8 text-[#d6b27c] shrink-0">
-                      Abrir
+                    <span className="text-[10px] font-mono-num px-2 py-0.5 rounded-md bg-white/10 text-[#d6b27c] shrink-0">
+                      Ler 3D
                     </span>
                   </div>
                 );
@@ -256,7 +304,7 @@ export function WalkthroughSections({
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-zinc-200 text-zinc-950 transition-all cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  Abrir & Folhear
+                  Abrir Mangá em 3D Colorido
                 </button>
               )}
               <button
@@ -265,7 +313,7 @@ export function WalkthroughSections({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/14 text-white border border-white/10 transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5 text-[#d6b27c]" />
-                Virar Página
+                Folhear
               </button>
             </div>
           </div>

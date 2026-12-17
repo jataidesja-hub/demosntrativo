@@ -5,6 +5,7 @@ export const config = {
 const ROOT_FOLDER_ID = '1sfG-75qIYONXJ44a_BfQeLbONGjSihKa';
 const KNOWN_SUBFOLDERS = {
   livros: '1_1gOuPUnsDzlwx9h-nZBbGQEKRxmpbhv',
+  manga: '1xPlrWm6-mNTC89j4H-Ovvrvxd75GEfzJ',
   musicas: '1eCn2rmXz9EsP0QVuIyLWuNdJw7GZqOkr',
   roupas: '18KU9eSAlinkGXEdv5ESoXbeJfP1wsbDV',
 };
@@ -29,13 +30,12 @@ function decodeHtmlEntities(str) {
 function cleanFileTitle(name) {
   return name
     .replace(/\.(pdf|mp3|wav|ogg|m4a|aac|flac|opus|webm|jpg|jpeg|png|webp|gif|avif|bmp)$/i, '')
-    .replace(/^(\d+)\s*[-_.]+\s*/, '')
     .replace(/[_]+/g, ' ')
     .trim();
 }
 
 function parseTrackTitle(filename, fallbackArtist) {
-  const base = cleanFileTitle(filename);
+  const base = cleanFileTitle(filename).replace(/^(\d+)\s*[-_.]+\s*/, '');
   const parts = base.split(/\s+-\s+/);
   if (parts.length >= 2) {
     return {
@@ -125,27 +125,26 @@ async function listFolder(folderId) {
     try {
       return await fetchFolderApiKey(folderId, apiKey);
     } catch {
-      // Fallback to zero-config public embeddedfolderview
+      // Fallback to public embeddedfolderview
     }
   }
   return fetchFolderPublic(folderId);
 }
 
 const BOOK_PALETTE = [
-  { cover: '#1e3a5f', accent: '#38bdf8' },
-  { cover: '#4c1d95', accent: '#c084fc' },
-  { cover: '#7c2d12', accent: '#fbbf24' },
-  { cover: '#064e3b', accent: '#34d399' },
-  { cover: '#831843', accent: '#f472b6' },
-  { cover: '#1e293b', accent: '#94a3b8' },
+  { cover: '#1e293b', accent: '#d6b27c' },
+  { cover: '#3f1d2b', accent: '#e2b983' },
+  { cover: '#1d332c', accent: '#c9a875' },
+  { cover: '#2c221b', accent: '#d6b27c' },
+  { cover: '#242235', accent: '#d4b07a' },
+  { cover: '#1f242c', accent: '#c5a06b' },
 ];
 
 const ALBUM_PALETTE = [
-  { color: '#ec4899', secondary: '#8b5cf6' },
-  { color: '#22d3ee', secondary: '#0284c7' },
-  { color: '#f59e0b', secondary: '#ea580c' },
-  { color: '#10b981', secondary: '#06b6d4' },
-  { color: '#a855f7', secondary: '#ec4899' },
+  { color: '#c9a875', secondary: '#786348' },
+  { color: '#a1a1aa', secondary: '#52525b' },
+  { color: '#b48a5a', secondary: '#6b4f31' },
+  { color: '#8c9aa8', secondary: '#475569' },
 ];
 
 export default async function handler(req) {
@@ -163,7 +162,6 @@ export default async function handler(req) {
     const url = new URL(req.url);
     const rootId = url.searchParams.get('root') || ROOT_FOLDER_ID;
 
-    // Discover subfolders dynamically (with known IDs as instant fallback)
     const rootEntries = await listFolder(rootId);
     const findSub = (targetName, fallbackId) => {
       const found = rootEntries.find(
@@ -177,42 +175,160 @@ export default async function handler(req) {
       return found ? found.id : fallbackId;
     };
 
+    const mangaFolderId = findSub('manga', KNOWN_SUBFOLDERS.manga);
     const livrosFolderId = findSub('livros', KNOWN_SUBFOLDERS.livros);
     const musicasFolderId = findSub('musicas', KNOWN_SUBFOLDERS.musicas);
     const roupasFolderId = findSub('roupas', KNOWN_SUBFOLDERS.roupas);
 
-    const [livrosEntries, musicasEntries, roupasEntries] = await Promise.all([
+    const [mangaEntries, livrosEntries, musicasEntries, roupasEntries] = await Promise.all([
+      listFolder(mangaFolderId),
       listFolder(livrosFolderId),
       listFolder(musicasFolderId),
       listFolder(roupasFolderId),
     ]);
 
-    // 1. LIVROS (PDFs + optional matching cover images inside livros/)
-    const bookImages = livrosEntries.filter((e) => e.isImage);
-    const pdfFiles = livrosEntries.filter((e) => e.isPdf);
-    const books = pdfFiles.map((pdf, idx) => {
-      const baseTitle = cleanFileTitle(pdf.name);
-      const matchingCover = bookImages.find(
-        (img) => cleanFileTitle(img.name).toLowerCase() === baseTitle.toLowerCase()
-      );
-      const colors = BOOK_PALETTE[idx % BOOK_PALETTE.length];
-      return {
-        id: pdf.id,
-        title: baseTitle,
-        filename: pdf.name,
-        coverUrl: `/api/media?id=${matchingCover ? matchingCover.id : pdf.id}`,
-        pdfUrl: `/api/stream?id=${pdf.id}`,
-        coverColor: colors.cover,
-        accentColor: colors.accent,
-        source: 'drive',
-      };
-    });
+    // 1. MANGÁS (scans Mangá/<SeriesFolder>/*.pdf + loose PDFs in Mangá/ + optional PDFs in livros/)
+    const mangaSeries = [];
+    const books = [];
 
-    // 2. MUSICAS (Subfolders as Albums + loose MP3s grouped into an album)
+    // Series subfolders inside Mangá/
+    const seriesFolders = mangaEntries.filter((e) => e.isFolder);
+    if (seriesFolders.length > 0) {
+      const seriesResults = await Promise.all(
+        seriesFolders.map(async (folder) => {
+          const items = await listFolder(folder.id);
+          const imgs = items.filter((i) => i.isImage);
+          const pdfs = items.filter((i) => i.isPdf);
+          // Also check 1 level deeper in case a series has chapter image subfolders
+          const subFolders = items.filter((i) => i.isFolder);
+
+          const chapters = pdfs.map((pdf, idx) => {
+            const baseTitle = cleanFileTitle(pdf.name);
+            const matchImg = imgs.find(
+              (im) => cleanFileTitle(im.name).toLowerCase() === baseTitle.toLowerCase()
+            );
+            const pal = BOOK_PALETTE[idx % BOOK_PALETTE.length];
+            return {
+              id: pdf.id,
+              title: baseTitle,
+              seriesName: folder.name,
+              filename: pdf.name,
+              coverUrl: `/api/media?id=${matchImg ? matchImg.id : pdf.id}`,
+              pdfUrl: `/api/stream?id=${pdf.id}`,
+              coverColor: pal.cover,
+              accentColor: pal.accent,
+              kind: 'manga',
+              source: 'drive',
+            };
+          });
+
+          // Support chapter subfolders containing loose JPG/PNG pages
+          if (subFolders.length > 0) {
+            const subResults = await Promise.all(
+              subFolders.map(async (sf, sIdx) => {
+                const subItems = await listFolder(sf.id);
+                const subImgs = subItems.filter((i) => i.isImage);
+                const subPdfs = subItems.filter((i) => i.isPdf);
+                const out = [];
+                subPdfs.forEach((pdf, pIdx) => {
+                  const pal = BOOK_PALETTE[(sIdx + pIdx) % BOOK_PALETTE.length];
+                  out.push({
+                    id: pdf.id,
+                    title: cleanFileTitle(pdf.name),
+                    seriesName: `${folder.name} · ${sf.name}`,
+                    filename: pdf.name,
+                    coverUrl: `/api/media?id=${pdf.id}`,
+                    pdfUrl: `/api/stream?id=${pdf.id}`,
+                    coverColor: pal.cover,
+                    accentColor: pal.accent,
+                    kind: 'manga',
+                    source: 'drive',
+                  });
+                });
+                if (subImgs.length > 0 && subPdfs.length === 0) {
+                  const pal = BOOK_PALETTE[sIdx % BOOK_PALETTE.length];
+                  out.push({
+                    id: sf.id,
+                    title: sf.name,
+                    seriesName: folder.name,
+                    coverUrl: `/api/media?id=${subImgs[0].id}`,
+                    imagePages: subImgs.map((im) => `/api/media?id=${im.id}`),
+                    coverColor: pal.cover,
+                    accentColor: pal.accent,
+                    kind: 'manga',
+                    source: 'drive',
+                  });
+                }
+                return out;
+              })
+            );
+            subResults.forEach((arr) => chapters.push(...arr));
+          }
+
+          return {
+            id: folder.id,
+            name: folder.name,
+            coverUrl: chapters[0]?.coverUrl || (imgs[0] ? `/api/media?id=${imgs[0].id}` : null),
+            chapters,
+          };
+        })
+      );
+
+      seriesResults.forEach((s) => {
+        if (s.chapters.length > 0) {
+          mangaSeries.push(s);
+          books.push(...s.chapters);
+        }
+      });
+    }
+
+    // Loose PDFs directly inside Mangá/
+    mangaEntries
+      .filter((e) => e.isPdf)
+      .forEach((pdf, idx) => {
+        const pal = BOOK_PALETTE[idx % BOOK_PALETTE.length];
+        books.push({
+          id: pdf.id,
+          title: cleanFileTitle(pdf.name),
+          seriesName: 'Mangá',
+          filename: pdf.name,
+          coverUrl: `/api/media?id=${pdf.id}`,
+          pdfUrl: `/api/stream?id=${pdf.id}`,
+          coverColor: pal.cover,
+          accentColor: pal.accent,
+          kind: 'manga',
+          source: 'drive',
+        });
+      });
+
+    // Also include PDFs uploaded in livros/
+    const bookImages = livrosEntries.filter((e) => e.isImage);
+    livrosEntries
+      .filter((e) => e.isPdf)
+      .forEach((pdf, idx) => {
+        const baseTitle = cleanFileTitle(pdf.name);
+        const matchingCover = bookImages.find(
+          (img) => cleanFileTitle(img.name).toLowerCase() === baseTitle.toLowerCase()
+        );
+        const pal = BOOK_PALETTE[(books.length + idx) % BOOK_PALETTE.length];
+        books.push({
+          id: pdf.id,
+          title: baseTitle,
+          seriesName: 'Biblioteca',
+          filename: pdf.name,
+          coverUrl: `/api/media?id=${matchingCover ? matchingCover.id : pdf.id}`,
+          pdfUrl: `/api/stream?id=${pdf.id}`,
+          coverColor: pal.cover,
+          accentColor: pal.accent,
+          kind: 'manga',
+          source: 'drive',
+        });
+      });
+
+    // 2. MUSICAS
     const musicSubfolders = musicasEntries.filter((e) => e.isFolder);
     const looseAudio = musicasEntries.filter((e) => e.isAudio);
     const looseCover = musicasEntries.find((e) => e.isImage);
-
     const albums = [];
 
     if (musicSubfolders.length > 0) {
@@ -275,27 +391,28 @@ export default async function handler(req) {
       });
     }
 
-    // 3. ROUPAS (Real clothing images inside roupas/)
-    const clothingImages = roupasEntries.filter((e) => e.isImage);
-    const garments = clothingImages.map((img, idx) => {
-      const cleanName = cleanFileTitle(img.name);
-      const lower = cleanName.toLowerCase();
-      const garmentType =
-        lower.includes('moletom') || lower.includes('hoodie') || lower.includes('casaco')
-          ? 'hoodie'
-          : lower.includes('camisa') || lower.includes('camiseta') || lower.includes('tshirt') || lower.includes('polo')
-          ? 'tshirt'
-          : 'jacket';
-      return {
-        id: img.id,
-        name: cleanName || `Peça 3D #${idx + 1}`,
-        tag: 'Foto Real em 3D · Drive',
-        price: 'Sob Consulta',
-        imageUrl: `/api/media?id=${img.id}`,
-        garmentType,
-        source: 'drive',
-      };
-    });
+    // 3. ROUPAS
+    const garments = roupasEntries
+      .filter((e) => e.isImage)
+      .map((img, idx) => {
+        const cleanName = cleanFileTitle(img.name);
+        const lower = cleanName.toLowerCase();
+        const garmentType =
+          lower.includes('moletom') || lower.includes('hoodie') || lower.includes('casaco')
+            ? 'hoodie'
+            : lower.includes('camisa') || lower.includes('camiseta') || lower.includes('tshirt')
+            ? 'tshirt'
+            : 'jacket';
+        return {
+          id: img.id,
+          name: cleanName || `Peça 3D #${idx + 1}`,
+          tag: 'Foto Real em 3D · Drive',
+          price: 'Sob Consulta',
+          imageUrl: `/api/media?id=${img.id}`,
+          garmentType,
+          source: 'drive',
+        };
+      });
 
     return new Response(
       JSON.stringify({
@@ -303,10 +420,12 @@ export default async function handler(req) {
         syncedAt: new Date().toISOString(),
         folders: {
           root: rootId,
+          manga: mangaFolderId,
           livros: livrosFolderId,
           musicas: musicasFolderId,
           roupas: roupasFolderId,
         },
+        mangaSeries,
         books,
         albums,
         garments,
@@ -325,6 +444,7 @@ export default async function handler(req) {
       JSON.stringify({
         ok: false,
         error: err instanceof Error ? err.message : 'Erro ao sincronizar Google Drive',
+        mangaSeries: [],
         books: [],
         albums: [],
         garments: [],
