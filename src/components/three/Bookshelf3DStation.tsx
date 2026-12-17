@@ -328,10 +328,10 @@ function FloatingBookPreview3D({
           onOpen();
         }}
       >
-        {/* Soft Brass/Accent Ring Underneath */}
-        <mesh position={[0, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.5, 0.58, 44]} />
-          <meshBasicMaterial color={book.accentColor} transparent opacity={0.45} side={THREE.DoubleSide} />
+        {/* Subtle Warm Museum Spotlight Halo Under Open Book (no neon) */}
+        <mesh position={[0, -0.24, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.52, 44]} />
+          <meshBasicMaterial color="#09090b" transparent opacity={0.45} />
         </mesh>
 
         {/* Standing Real Cover Slab slightly behind Left of Open Book so user sees Cover + Flipping Pages! */}

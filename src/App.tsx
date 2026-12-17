@@ -140,7 +140,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#05070e] text-slate-100">
+    <div className="relative min-h-screen bg-[#0b0c0f] text-zinc-100">
       {/* Photorealistic Live 3D World */}
       <StudioScene3D
         scrollProgressRef={scrollProgressRef}
@@ -184,8 +184,8 @@ export default function App() {
               <span
                 className={`text-[10px] font-mono-num uppercase tracking-wider transition-all ${
                   active
-                    ? 'text-cyan-200 opacity-100'
-                    : 'text-slate-400 opacity-0 group-hover:opacity-100'
+                    ? 'text-white opacity-100'
+                    : 'text-zinc-500 opacity-0 group-hover:opacity-100'
                 }`}
               >
                 {ch.label}
@@ -193,8 +193,8 @@ export default function App() {
               <span
                 className={`block rounded-full transition-all ${
                   active
-                    ? 'w-2.5 h-6 bg-gradient-to-b from-cyan-400 to-violet-500 shadow-lg shadow-cyan-400/50'
-                    : 'w-2 h-2 bg-slate-600 group-hover:bg-slate-300'
+                    ? 'w-2 h-6 bg-[#d6b27c]'
+                    : 'w-1.5 h-1.5 bg-zinc-600 group-hover:bg-zinc-300'
                 }`}
               />
             </button>
@@ -235,19 +235,19 @@ export default function App() {
       {/* Floating WhatsApp Pill */}
       <a
         href={buildWhatsAppUrl(
-          'Olá J.A Software! Vi sua demonstração 3D interativa com Google Drive e quero conversar.'
+          'Olá J.A Software! Vi sua demonstração 3D e gostaria de conversar.'
         )}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-4 right-4 z-50 glass-panel-glow rounded-full px-4 py-2.5 flex items-center gap-2.5 hover:-translate-y-1 transition-transform border border-emerald-400/35"
+        className="fixed bottom-4 right-4 z-50 glass-panel rounded-full px-4 py-2.5 flex items-center gap-2.5 hover:-translate-y-0.5 transition-transform border border-white/15"
       >
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-emerald-400" />
         <span className="text-xs font-semibold text-white hidden sm:inline">
           {BRAND_INFO.brandName}
         </span>
-        <span className="hidden sm:inline text-white/20">|</span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-          <MessageCircle className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline text-white/15">|</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+          <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
           {BRAND_INFO.whatsappDisplay}
         </span>
       </a>

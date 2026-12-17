@@ -1,6 +1,6 @@
-import React, { Component, useMemo, useRef } from 'react';
+import React, { Component, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { Character3D, getCharacterPathState } from './three/Character3D';
 import { Bookshelf3DStation } from './three/Bookshelf3DStation';
@@ -40,26 +40,25 @@ interface CameraKeyframe {
   p: number;
   pos: [number, number, number];
   lookAt: [number, number, number];
-  accent: string;
 }
 
 const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  // 0.00: Dramatic tight close-up on the 3D character's face
-  { p: 0.0, pos: [0.22, 1.72, 1.24], lookAt: [0.35, 1.67, 0.02], accent: '#22d3ee' },
-  // 0.06: Smooth pull-back revealing full 3D body before stepping forward
-  { p: 0.06, pos: [0.25, 1.92, 3.65], lookAt: [0.35, 1.25, -1.2], accent: '#22d3ee' },
-  // 0.167: Biblioteca 3D (Bookshelf & Hover Preview Book on Right, Controls on Left)
-  { p: 0.167, pos: [-1.42, 1.96, -7.15], lookAt: [1.0, 1.44, -11.0], accent: '#f59e0b' },
-  // 0.333: Estúdio Musical 3D (Turntable + Iridescent Discs on Left, Player on Right)
-  { p: 0.333, pos: [1.75, 2.02, -18.05], lookAt: [-0.88, 1.48, -22.0], accent: '#ec4899' },
-  // 0.500: Showroom Moda 3D (Real Image-to-3D Garment & Rack on Right, Picker on Left)
-  { p: 0.5, pos: [-1.52, 1.98, -29.05], lookAt: [0.98, 1.5, -33.0], accent: '#38bdf8' },
-  // 0.667: Sistemas 3D (Command Console on Left, Telemetry on Right)
-  { p: 0.667, pos: [1.78, 2.15, -40.0], lookAt: [-0.85, 1.52, -44.0], accent: '#8b5cf6' },
-  // 0.833: Arena IPTV 4K (Curved 4K Screen on Right, Plans below/left)
-  { p: 0.833, pos: [-1.58, 2.1, -50.8], lookAt: [0.92, 1.72, -55.0], accent: '#10b981' },
-  // 1.000: Finale circular stage facing camera
-  { p: 1.0, pos: [-0.85, 1.88, -60.15], lookAt: [0.35, 1.38, -64.0], accent: '#22d3ee' },
+  // 0.00: Cinematic tight close-up on the photorealistic character's face (framed right-of-center)
+  { p: 0.0, pos: [0.18, 1.56, 1.48], lookAt: [0.46, 1.52, 0.0] },
+  // 0.065: Smooth pull-back revealing full body standing on the dark architectural gallery floor
+  { p: 0.065, pos: [0.22, 1.62, 3.85], lookAt: [0.38, 1.05, -0.6] },
+  // 0.167: Biblioteca 3D (Bookshelf & Hover Preview on Right, Card on Left)
+  { p: 0.167, pos: [-1.42, 1.78, -6.95], lookAt: [0.95, 1.32, -11.0] },
+  // 0.333: Estúdio Musical 3D (Turntable + Discs on Left, Player on Right)
+  { p: 0.333, pos: [1.75, 1.82, -17.95], lookAt: [-0.88, 1.38, -22.0] },
+  // 0.500: Showroom Moda 3D (Clothing Plinth & Rack on Right, Card on Left)
+  { p: 0.5, pos: [-1.52, 1.78, -28.95], lookAt: [0.98, 1.38, -33.0] },
+  // 0.667: Sistemas 3D (Architectural Executive Desk on Left, Card on Right)
+  { p: 0.667, pos: [1.78, 1.92, -39.95], lookAt: [-0.85, 1.4, -44.0] },
+  // 0.833: Cinema 4K IPTV (Home Theater Wall on Right, Plans below/left)
+  { p: 0.833, pos: [-1.58, 1.88, -50.65], lookAt: [0.92, 1.55, -55.0] },
+  // 1.000: Finale circular stone plinth facing camera
+  { p: 1.0, pos: [-0.85, 1.66, -60.1], lookAt: [0.35, 1.15, -64.0] },
 ];
 
 class WebGLErrorBoundary extends Component<
@@ -75,14 +74,13 @@ class WebGLErrorBoundary extends Component<
   }
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_#0e1b33_0%,_#05070e_65%)]" />
-      );
+      return <div className="fixed inset-0 -z-10 bg-[#0b0c0f]" />;
     }
     return this.props.children;
   }
 }
 
+/** Smooth scroll-driven camera + neutral-warm architectural gallery lighting (ZERO NEON!) */
 function CameraAndLightingRig({
   scrollProgressRef,
 }: {
@@ -92,10 +90,9 @@ function CameraAndLightingRig({
   const currentPos = useRef(new THREE.Vector3(...CAMERA_KEYFRAMES[0].pos));
   const currentLook = useRef(new THREE.Vector3(...CAMERA_KEYFRAMES[0].lookAt));
 
-  const keyLightRef = useRef<THREE.PointLight>(null);
-  const rimCyanRef = useRef<THREE.PointLight>(null);
-  const rimAccentRef = useRef<THREE.PointLight>(null);
-  const targetColor = useMemo(() => new THREE.Color('#22d3ee'), []);
+  const overheadWarmRef = useRef<THREE.PointLight>(null);
+  const fillLightRef = useRef<THREE.PointLight>(null);
+  const rimWarmRef = useRef<THREE.PointLight>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(0.05, delta);
@@ -115,16 +112,16 @@ function CameraAndLightingRig({
     const frac = THREE.MathUtils.clamp((p - a.p) / span, 0, 1);
     const ease = frac * frac * (3 - 2 * frac);
 
-    const parallaxScale = p < 0.04 ? 0.12 : 0.28;
+    const parallaxScale = p < 0.04 ? 0.1 : 0.24;
     const tx = THREE.MathUtils.lerp(a.pos[0], b.pos[0], ease) + state.pointer.x * parallaxScale;
-    const ty = THREE.MathUtils.lerp(a.pos[1], b.pos[1], ease) + state.pointer.y * (parallaxScale * 0.5);
+    const ty = THREE.MathUtils.lerp(a.pos[1], b.pos[1], ease) + state.pointer.y * (parallaxScale * 0.45);
     const tz = THREE.MathUtils.lerp(a.pos[2], b.pos[2], ease);
 
     const lx = THREE.MathUtils.lerp(a.lookAt[0], b.lookAt[0], ease);
     const ly = THREE.MathUtils.lerp(a.lookAt[1], b.lookAt[1], ease);
     const lz = THREE.MathUtils.lerp(a.lookAt[2], b.lookAt[2], ease);
 
-    const damp = Math.min(1, dt * 4.6);
+    const damp = Math.min(1, dt * 4.8);
     currentPos.current.lerp(new THREE.Vector3(tx, ty, tz), damp);
     currentLook.current.lerp(new THREE.Vector3(lx, ly, lz), damp);
 
@@ -132,50 +129,54 @@ function CameraAndLightingRig({
     camera.lookAt(currentLook.current);
 
     const charPos = getCharacterPathState(p);
-    if (keyLightRef.current) {
-      keyLightRef.current.position.set(charPos.x - 0.5, 2.75, charPos.z + 2.3);
+    if (overheadWarmRef.current) {
+      overheadWarmRef.current.position.set(charPos.x, 3.6, charPos.z + 1.8);
     }
-    if (rimCyanRef.current) {
-      rimCyanRef.current.position.set(charPos.x - 2.6, 2.3, charPos.z - 0.8);
+    if (fillLightRef.current) {
+      fillLightRef.current.position.set(charPos.x - 2.6, 2.4, charPos.z + 0.6);
     }
-    if (rimAccentRef.current) {
-      rimAccentRef.current.position.set(charPos.x + 2.8, 2.5, charPos.z - 1.0);
-      targetColor.set(ease > 0.5 ? b.accent : a.accent);
-      rimAccentRef.current.color.lerp(targetColor, damp);
+    if (rimWarmRef.current) {
+      rimWarmRef.current.position.set(charPos.x + 2.8, 2.8, charPos.z - 1.2);
     }
   });
 
   return (
     <>
-      <ambientLight intensity={0.42} color="#dbeafe" />
+      <ambientLight intensity={0.48} color="#f4f4f5" />
       <directionalLight
-        position={[5, 11, 7]}
+        position={[4, 12, 6]}
         intensity={1.15}
-        color="#fff7ed"
+        color="#fff8ef"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
+      {/* Warm 3200K Museum Overhead Key Light */}
       <pointLight
-        ref={keyLightRef}
-        position={[0, 2.75, 2.3]}
-        intensity={18}
-        distance={16}
-        color="#fff3e8"
-      />
-      <pointLight
-        ref={rimCyanRef}
-        position={[-2.6, 2.3, -0.8]}
-        intensity={20}
-        distance={18}
-        color="#22d3ee"
-      />
-      <pointLight
-        ref={rimAccentRef}
-        position={[2.8, 2.5, -1.0]}
+        ref={overheadWarmRef}
+        position={[0.4, 3.6, 1.8]}
         intensity={22}
-        distance={20}
-        color="#8b5cf6"
+        distance={16}
+        decay={1.8}
+        color="#fff1df"
+      />
+      {/* Soft Neutral Architectural Fill */}
+      <pointLight
+        ref={fillLightRef}
+        position={[-2.4, 2.4, 0.6]}
+        intensity={10}
+        distance={16}
+        decay={1.8}
+        color="#e4e4e7"
+      />
+      {/* Subtle Warm Back/Side Architectural Rim */}
+      <pointLight
+        ref={rimWarmRef}
+        position={[2.8, 2.8, -1.2]}
+        intensity={14}
+        distance={18}
+        decay={1.8}
+        color="#ffe8cc"
       />
     </>
   );
@@ -200,64 +201,55 @@ export function StudioScene3D({
 }: StudioScene3DProps) {
   return (
     <WebGLErrorBoundary>
-      {/* pointer-events-auto allows direct 3D hover on Books and direct 3D click on Discs & Clothes! */}
       <div className="fixed inset-0 z-0 pointer-events-auto">
         <Canvas
           shadows
           dpr={[1, 1.75]}
-          camera={{ position: CAMERA_KEYFRAMES[0].pos, fov: 42, near: 0.1, far: 115 }}
+          camera={{ position: CAMERA_KEYFRAMES[0].pos, fov: 40, near: 0.1, far: 115 }}
           gl={{
             antialias: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.12,
+            toneMappingExposure: 1.05,
           }}
         >
-          <color attach="background" args={['#05070e']} />
-          <fog attach="fog" args={['#05070e', 11, 34]} />
+          <color attach="background" args={['#0b0c0f']} />
+          <fog attach="fog" args={['#0b0c0f', 12, 34]} />
 
-          {/* Procedural Dark-Studio Softbox HDRI Environment (zero external network fetches!) */}
+          {/* Pure Neutral Architectural Studio Softbox Environment (ZERO neon, ZERO pixelated floor rings!) */}
           <Environment resolution={256}>
             <Lightformer
               form="rect"
-              intensity={2.4}
-              color="#e0f2fe"
-              scale={[10, 4, 1]}
-              position={[0, 6, 4]}
+              intensity={1.6}
+              color="#fff8ee"
+              scale={[12, 5, 1]}
+              position={[0, 7, 2]}
               rotation={[Math.PI / 2, 0, 0]}
             />
             <Lightformer
               form="rect"
-              intensity={2.8}
-              color="#22d3ee"
-              scale={[6, 8, 1]}
-              position={[-8, 3, -6]}
+              intensity={1.1}
+              color="#f4f4f5"
+              scale={[8, 6, 1]}
+              position={[-9, 3.5, -8]}
               rotation={[0, Math.PI / 2, 0]}
             />
             <Lightformer
               form="rect"
-              intensity={2.6}
-              color="#8b5cf6"
-              scale={[6, 8, 1]}
-              position={[8, 3, -6]}
+              intensity={1.2}
+              color="#fef3c7"
+              scale={[8, 6, 1]}
+              position={[9, 3.5, -8]}
               rotation={[0, -Math.PI / 2, 0]}
-            />
-            <Lightformer
-              form="ring"
-              intensity={1.8}
-              color="#fde68a"
-              scale={5}
-              position={[0, 5, -14]}
-              rotation={[Math.PI / 2, 0, 0]}
             />
           </Environment>
 
           <CameraAndLightingRig scrollProgressRef={scrollProgressRef} />
 
-          {/* Articulated Realistic 3D Walking Character */}
+          {/* Photorealistic Walking Character */}
           <Character3D scrollProgressRef={scrollProgressRef} />
 
-          {/* Interactive 3D Corridor & Stations */}
+          {/* Realistic Dark Architectural Gallery & Interactive 3D Stations */}
           <WalkwayCorridor3D />
 
           <Bookshelf3DStation
@@ -284,34 +276,14 @@ export function StudioScene3D({
 
           <SystemsCommandStation activeSystemId={activeSystemId} />
           <IptvCinemaArenaStation />
-
-          {/* Ambient Studio Dust Motes */}
-          <Sparkles
-            count={190}
-            scale={[16, 7, 76]}
-            position={[0, 2.6, -32]}
-            size={1.8}
-            speed={0.22}
-            opacity={0.35}
-            color="#38bdf8"
-          />
-          <Sparkles
-            count={100}
-            scale={[14, 6, 74]}
-            position={[0, 2.2, -32]}
-            size={1.4}
-            speed={0.18}
-            opacity={0.28}
-            color="#a855f7"
-          />
         </Canvas>
 
-        {/* Subtle radial edge vignette */}
+        {/* Subtle Photographic Lens Vignette */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 82% 80% at 50% 48%, rgba(5,7,14,0) 48%, rgba(5,7,14,0.58) 100%)',
+              'radial-gradient(ellipse 84% 82% at 50% 48%, rgba(11,12,15,0) 52%, rgba(8,9,11,0.62) 100%)',
           }}
         />
       </div>

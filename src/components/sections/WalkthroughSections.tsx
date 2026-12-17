@@ -14,7 +14,6 @@ import {
   Send,
   ShieldCheck,
   Shirt,
-  Sparkles,
   Tv,
   Wifi,
   Zap,
@@ -90,115 +89,98 @@ export function WalkthroughSections({
   const safeBookIdx = Math.min(Math.max(0, hoveredBookIndex), Math.max(0, books.length - 1));
   const activeBook = books[safeBookIdx] ?? books[0];
 
-  const safeGarmentIdx = Math.min(Math.max(0, activeGarmentIndex), Math.max(0, garments.length - 1));
+  const safeGarmentIdx = Math.min(
+    Math.max(0, activeGarmentIndex),
+    Math.max(0, garments.length - 1)
+  );
   const activeGarment = garments[safeGarmentIdx] ?? garments[0];
-  const activeGarmentColor =
-    GARMENT_COLORS[activeGarmentColorIndex] ?? GARMENT_COLORS[0];
+  const activeGarmentColor = GARMENT_COLORS[activeGarmentColorIndex] ?? GARMENT_COLORS[0];
 
   const activeSystem =
     SYSTEM_STYLES.find((s) => s.id === activeSystemId) ?? SYSTEM_STYLES[0];
   const selectedOrder =
     QUICK_ORDER_STYLES.find((o) => o.id === orderStyleId) ?? QUICK_ORDER_STYLES[0];
 
-  const buildOrderMessage = () => {
-    return [
-      `Olá ${BRAND_INFO.brandName}! Vi sua demonstração 3D interativa com Google Drive e quero saber mais:`,
+  const buildOrderMessage = () =>
+    [
+      `Olá ${BRAND_INFO.brandName}! Vi sua demonstração 3D e gostaria de conversar:`,
       `• Estilo escolhido: ${selectedOrder.label}`,
       `• Prazo estimado: ${selectedOrder.eta}`,
       clientName.trim() ? `• Nome/Empresa: ${clientName.trim()}` : null,
-      clientNote.trim() ? `• Ideia/Detalhes: ${clientNote.trim()}` : null,
+      clientNote.trim() ? `• Detalhes: ${clientNote.trim()}` : null,
     ]
       .filter(Boolean)
       .join('\n');
-  };
 
   return (
     <div className="relative z-10 pointer-events-none">
-      {/* ==================== CAPÍTULO 0: CLOSE-UP NO ROSTO 3D -> AFASTAMENTO ==================== */}
+      {/* ==================== CAPÍTULO 0: CLOSE-UP NO ROSTO -> AFASTAMENTO ==================== */}
       <section
         id="hero"
         data-chapter-id="hero"
-        className="min-h-[125vh] flex items-center px-4 sm:px-8 pt-28 pb-20"
+        className="min-h-[125vh] flex items-center px-5 sm:px-10 pt-28 pb-20"
       >
         <div className="max-w-7xl mx-auto w-full">
-          <div className="max-w-lg pointer-events-auto glass-panel rounded-3xl p-6 sm:p-8 space-y-5 border border-cyan-400/25">
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/avatar/hero-3d.jpg"
-                  alt={BRAND_INFO.creatorName}
-                  className="w-11 h-11 rounded-2xl object-cover object-top border border-cyan-400/50 shadow-lg shadow-cyan-500/20"
-                />
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase tracking-widest text-cyan-300">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    {BRAND_INFO.brandName} · Estúdio 3D
-                  </div>
-                  <div className="text-xs text-slate-400">
-                    Sites 3D Realistas · Sistemas · IPTV 4K
-                  </div>
-                </div>
+              <div className="text-[11px] font-mono-num uppercase tracking-widest text-[#d6b27c]">
+                {BRAND_INFO.brandName} · Galeria 3D
               </div>
-
               <button
                 type="button"
                 onClick={onRefreshDrive}
                 title="Sincronizar pastas livros, musicas e roupas do Google Drive"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-mono-num text-cyan-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-mono-num text-zinc-300 cursor-pointer"
               >
                 <RefreshCw className={`w-3 h-3 ${isSyncingDrive ? 'animate-spin' : ''}`} />
-                Drive
+                Sincronizar Drive
               </button>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white leading-[1.08] tracking-tight">
-              Sites em{' '}
-              <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400 bg-clip-text text-transparent">
-                3D Interativo
-              </span>
-              , Sistemas e{' '}
-              <span className="text-emerald-300">IPTV 4K</span>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-[1.1] tracking-tight">
+              Sites em 3D, Sistemas Sob Medida &{' '}
+              <span className="text-[#d6b27c]">IPTV 4K</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed">
-              Role a página: a câmera afasta do meu rosto em 3D e meu personagem{' '}
-              <strong className="text-white">caminha pela galeria</strong> apresentando
-              estante de livros PDF em 3D, discos musicais que tocam ao vivo, roupas reais em
-              3D, sistemas e meu IPTV 4K — tudo integrado ao seu Google Drive.
+            <p className="text-sm text-zinc-300 leading-relaxed">
+              Role a página: a câmera afasta do meu rosto e eu caminho pela galeria apresentando
+              estilos reais de projetos — biblioteca de PDFs em 3D, discos musicais que tocam ao
+              vivo, showroom de roupas reais, sistemas e meu IPTV 4K.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => onJumpToChapter('biblioteca')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-white hover:bg-zinc-200 text-zinc-950 transition-all cursor-pointer"
               >
                 <ArrowDown className="w-4 h-4" />
-                Começar Caminhada 3D
+                Iniciar Caminhada
               </button>
 
               <button
                 type="button"
                 onClick={() => onJumpToChapter('iptv')}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-white/8 hover:bg-white/14 text-white border border-white/12 transition-all cursor-pointer"
               >
-                <Tv className="w-4 h-4 text-emerald-400" />
+                <Tv className="w-4 h-4 text-[#d6b27c]" />
                 Planos IPTV 4K
               </button>
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400">
-              <span className="inline-flex items-center gap-1.5 text-cyan-300">
-                <Cloud className="w-3.5 h-3.5" />
-                Drive: {driveCounts.books} PDFs · {driveCounts.albums} Álbuns · {driveCounts.garments} Roupas
+            <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-zinc-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Cloud className="w-3.5 h-3.5 text-[#d6b27c]" />
+                {driveCounts.books} PDFs · {driveCounts.albums} Álbuns · {driveCounts.garments}{' '}
+                Roupas
               </span>
               <a
                 href={BRAND_INFO.driveRootUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                className="inline-flex items-center gap-1 text-zinc-300 hover:text-white"
               >
-                Abrir Pasta <ExternalLink className="w-3 h-3" />
+                Pasta Drive <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
@@ -209,37 +191,35 @@ export function WalkthroughSections({
       <section
         id="biblioteca"
         data-chapter-id="biblioteca"
-        className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
+        className="min-h-[120vh] flex items-center px-5 sm:px-10 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-start">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-amber-400/30">
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-amber-300">
+              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
                 <BookOpen className="w-4 h-4" />
-                <span>Biblioteca 3D · PDFs Reais</span>
+                <span>Biblioteca 3D · PDFs</span>
               </div>
               <a
                 href={BRAND_INFO.driveFolders.livros}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-amber-200/80 hover:text-amber-200"
+                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-zinc-400 hover:text-white"
               >
                 Pasta livros <ExternalLink className="w-3 h-3" />
               </a>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Estante expansível &{' '}
-              <span className="text-amber-300">prévia 3D no mouse</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Estante expansível com prévia 3D no mouse
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
-              Passe o mouse sobre qualquer livro na estante 3D ao lado (ou na lista abaixo) para
-              destacá-lo em 3D à frente e clique para <strong>abrir e folhear o PDF real</strong>.
-              A estante cresce automaticamente conforme você adiciona livros no Drive.
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              Aproxime o mouse de qualquer livro na estante ao lado (ou abaixo) para ver a prévia
+              3D à frente e clique para <strong className="text-white">abrir e folhear o PDF</strong>.
+              A estante cresce automaticamente conforme você envia livros no Drive.
             </p>
 
-            {/* Book Selector synced with 3D Hover Preview */}
             <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
               {books.map((bk, idx) => {
                 const active = idx === safeBookIdx;
@@ -250,23 +230,17 @@ export function WalkthroughSections({
                     onClick={() => onOpenBook(bk)}
                     className={`px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       active
-                        ? 'bg-amber-500/15 border-amber-400/55 text-white'
-                        : 'bg-black/35 border-white/8 text-slate-300 hover:bg-white/6'
+                        ? 'bg-white/10 border-[#d6b27c]/55 text-white'
+                        : 'bg-black/35 border-white/8 text-zinc-300 hover:bg-white/5'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-bold truncate">{bk.title}</div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {bk.source === 'drive' ? 'PDF Real · Google Drive' : bk.author || 'Amostra 3D'}
+                      <div className="text-xs font-semibold truncate">{bk.title}</div>
+                      <div className="text-[10px] text-zinc-400 truncate">
+                        {bk.source === 'drive' ? 'PDF Real · Google Drive' : bk.author || 'Amostra'}
                       </div>
                     </div>
-                    <span
-                      className="text-[10px] font-mono-num px-2 py-0.5 rounded-md shrink-0"
-                      style={{
-                        color: bk.accentColor,
-                        backgroundColor: `${bk.accentColor}1c`,
-                      }}
-                    >
+                    <span className="text-[10px] font-mono-num px-2 py-0.5 rounded-md bg-white/8 text-[#d6b27c] shrink-0">
                       Abrir
                     </span>
                   </div>
@@ -279,41 +253,40 @@ export function WalkthroughSections({
                 <button
                   type="button"
                   onClick={() => onOpenBook(activeBook)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-all cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-zinc-200 text-zinc-950 transition-all cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  Abrir & Folhear Agora
+                  Abrir & Folhear
                 </button>
               )}
               <button
                 type="button"
                 onClick={onFlipBookPage}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 text-white border border-white/12 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/14 text-white border border-white/10 transition-all cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
-                Folhear 3D
+                <RefreshCw className="w-3.5 h-3.5 text-[#d6b27c]" />
+                Virar Página
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 2: MÚSICA, DISCOS 3D & PLAYER REAL ==================== */}
+      {/* ==================== CAPÍTULO 2: MÚSICA, DISCOS & PLAYER ==================== */}
       <section
         id="musica"
         data-chapter-id="musica"
-        className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
+        className="min-h-[120vh] flex items-center px-5 sm:px-10 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-end">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-pink-400/30">
-            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-pink-400">
-              <Disc3 className="w-4 h-4 animate-spin" style={{ animationDuration: '4s' }} />
-              <span>Estúdio Musical 3D · Álbuns & Player</span>
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4">
+            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
+              <Disc3 className="w-4 h-4" />
+              <span>Estúdio Musical · Discos & Álbuns</span>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Álbuns em disco 3D{' '}
-              <span className="text-pink-300">que tocam ao vivo</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Álbuns em disco que abrem e tocam ao vivo
             </h2>
 
             <MusicPlayerPanel
@@ -328,16 +301,16 @@ export function WalkthroughSections({
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 3: LOJA DE ROUPAS 3D (FOTOS REAIS -> 3D) ==================== */}
+      {/* ==================== CAPÍTULO 3: LOJA DE ROUPAS 3D ==================== */}
       <section
         id="moda"
         data-chapter-id="moda"
-        className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
+        className="min-h-[120vh] flex items-center px-5 sm:px-10 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-start">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-sky-400/30">
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-sky-400">
+              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
                 <Shirt className="w-4 h-4" />
                 <span>Showroom Moda 3D</span>
               </div>
@@ -345,24 +318,22 @@ export function WalkthroughSections({
                 href={BRAND_INFO.driveFolders.roupas}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-sky-300 hover:text-sky-200"
+                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-zinc-400 hover:text-white"
               >
                 Pasta roupas <ExternalLink className="w-3 h-3" />
               </a>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Fotos reais de roupas{' '}
-              <span className="text-sky-300">projetadas em 3D</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Fotos reais de roupas em visualização 3D
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
               {driveCounts.garments > 0
-                ? `${driveCounts.garments} foto(s) real(is) carregada(s) do seu Google Drive com mapa de relevo 3D e rotação 360° sob iluminação de estúdio.`
-                : 'Envie fotos reais na pasta "roupas" do Drive: o sistema gera relevo 3D automático da peça girando em 360° e exibe toda a coleção na arara ao fundo.'}
+                ? `${driveCounts.garments} peça(s) carregada(s) do seu Google Drive com relevo 3D automático e giro 360°.`
+                : 'Envie imagens reais na pasta "roupas" do Drive: cada peça ganha relevo 3D automático no pedestal giratório e aparece na arara ao fundo.'}
             </p>
 
-            {/* Garment Collection Switcher (works for both Drive real photos & Demo pieces) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto">
               {garments.map((g, idx) => {
                 const active = idx === safeGarmentIdx;
@@ -373,8 +344,8 @@ export function WalkthroughSections({
                     onClick={() => onSelectGarment(idx)}
                     className={`p-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 ${
                       active
-                        ? 'bg-sky-500/25 border-sky-400/60 text-white'
-                        : 'bg-black/35 border-white/10 text-slate-300 hover:bg-white/6'
+                        ? 'bg-white/12 border-[#d6b27c]/55 text-white'
+                        : 'bg-black/35 border-white/8 text-zinc-300 hover:bg-white/6'
                     }`}
                   >
                     {g.imageUrl ? (
@@ -384,63 +355,59 @@ export function WalkthroughSections({
                         className="w-8 h-8 rounded-lg object-cover shrink-0 border border-white/15"
                       />
                     ) : (
-                      <Shirt className="w-4 h-4 text-sky-300 shrink-0" />
+                      <Shirt className="w-4 h-4 text-[#d6b27c] shrink-0" />
                     )}
-                    <span className="text-[11px] font-bold truncate">{g.name}</span>
+                    <span className="text-[11px] font-semibold truncate">{g.name}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Spotlight / Fabric Color Swatches */}
-            <div>
-              <div className="flex items-center justify-between text-[11px] font-mono-num text-slate-400 mb-2">
-                <span>{activeGarment.source === 'drive' ? 'LUZ DE DESTAQUE:' : 'COR DO TECIDO 3D:'}</span>
-                <span className="text-white font-semibold">{activeGarmentColor.name}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                {GARMENT_COLORS.map((col, idx) => {
-                  const active = idx === activeGarmentColorIndex;
-                  return (
-                    <button
-                      key={col.id}
-                      type="button"
-                      onClick={() => onSelectGarmentColor(idx)}
-                      title={col.name}
-                      className={`w-9 h-9 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center ${
-                        active ? 'scale-110 border-white shadow-lg' : 'border-white/20 opacity-80 hover:opacity-100'
-                      }`}
-                      style={{ backgroundColor: col.hex }}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: col.trimHex }}
+            {activeGarment.source === 'demo' && (
+              <div>
+                <div className="flex items-center justify-between text-[11px] font-mono-num text-zinc-400 mb-2">
+                  <span>COR DO TECIDO:</span>
+                  <span className="text-white font-semibold">{activeGarmentColor.name}</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {GARMENT_COLORS.map((col, idx) => {
+                    const active = idx === activeGarmentColorIndex;
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => onSelectGarmentColor(idx)}
+                        title={col.name}
+                        className={`w-8 h-8 rounded-full border-2 transition-all cursor-pointer ${
+                          active ? 'scale-110 border-white' : 'border-white/20 opacity-80 hover:opacity-100'
+                        }`}
+                        style={{ backgroundColor: col.hex }}
                       />
-                    </button>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-black/45 border border-white/8 p-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs font-bold text-white truncate">{activeGarment.name}</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">{activeGarment.tag}</div>
+                <div className="text-xs font-semibold text-white truncate">{activeGarment.name}</div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">{activeGarment.tag}</div>
               </div>
-              <div className="font-mono-num font-bold text-sm text-sky-300 shrink-0">
+              <div className="font-mono-num font-bold text-sm text-[#d6b27c] shrink-0">
                 {activeGarment.price}
               </div>
             </div>
 
             <a
               href={buildWhatsAppUrl(
-                `Olá J.A Software! Gostei do Showroom de Roupas 3D (peça "${activeGarment.name}"). Quero montar uma loja 3D assim!`
+                `Olá J.A Software! Gostei do Showroom de Roupas 3D ("${activeGarment.name}"). Quero montar uma loja assim!`
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition-all"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-zinc-200 text-zinc-950 transition-all"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 text-emerald-700" />
               Quero Uma Loja 3D Assim
             </a>
           </div>
@@ -451,18 +418,17 @@ export function WalkthroughSections({
       <section
         id="sistemas"
         data-chapter-id="sistemas"
-        className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
+        className="min-h-[120vh] flex items-center px-5 sm:px-10 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-end">
-          <div className="max-w-lg w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5 border border-violet-400/30">
-            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-violet-400">
+          <div className="max-w-lg w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
               <Cpu className="w-4 h-4" />
-              <span>Estilo 04 · Sistemas Web & Dashboards</span>
+              <span>Sistemas Web & Dashboards</span>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Sistemas que automatizam{' '}
-              <span className="text-violet-300">vendas, PIX e gestão</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Sistemas que automatizam vendas, PIX e gestão
             </h2>
 
             <div className="flex flex-wrap gap-1.5">
@@ -475,8 +441,8 @@ export function WalkthroughSections({
                     onClick={() => onSelectSystemId(s.id)}
                     className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       active
-                        ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
-                        : 'bg-black/35 border-white/10 text-slate-400 hover:text-white'
+                        ? 'bg-white text-zinc-950 border-white'
+                        : 'bg-black/35 border-white/10 text-zinc-400 hover:text-white'
                     }`}
                   >
                     {s.id === 'crm-pix'
@@ -491,7 +457,7 @@ export function WalkthroughSections({
 
             <div>
               <div className="text-sm font-bold text-white">{activeSystem.title}</div>
-              <p className="text-xs sm:text-sm text-slate-300/90 mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
                 {activeSystem.desc}
               </p>
             </div>
@@ -500,13 +466,10 @@ export function WalkthroughSections({
               {activeSystem.kpis.map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="rounded-xl bg-black/45 border border-white/10 p-3 text-center"
+                  className="rounded-xl bg-black/45 border border-white/8 p-3 text-center"
                 >
-                  <div className="text-[10px] uppercase text-slate-400">{kpi.label}</div>
-                  <div
-                    className="font-mono-num font-bold text-sm sm:text-base mt-1"
-                    style={{ color: kpi.accent }}
-                  >
+                  <div className="text-[10px] uppercase text-zinc-400">{kpi.label}</div>
+                  <div className="font-mono-num font-bold text-sm sm:text-base text-white mt-1">
                     {kpi.value}
                   </div>
                 </div>
@@ -515,8 +478,8 @@ export function WalkthroughSections({
 
             <ul className="space-y-1.5">
               {activeSystem.highlights.map((h) => (
-                <li key={h} className="flex items-center gap-2 text-xs text-slate-200">
-                  <Check className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                <li key={h} className="flex items-center gap-2 text-xs text-zinc-200">
+                  <Check className="w-3.5 h-3.5 text-[#d6b27c] shrink-0" />
                   <span>{h}</span>
                 </li>
               ))}
@@ -528,9 +491,9 @@ export function WalkthroughSections({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold bg-violet-500 hover:bg-violet-400 text-white transition-all"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-zinc-200 text-zinc-950 transition-all"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 text-emerald-700" />
               Orçar Sistema Sob Medida
             </a>
           </div>
@@ -541,34 +504,31 @@ export function WalkthroughSections({
       <section
         id="iptv"
         data-chapter-id="iptv"
-        className="min-h-[130vh] flex flex-col justify-center px-4 sm:px-8 py-24"
+        className="min-h-[130vh] flex flex-col justify-center px-5 sm:px-10 py-24"
       >
         <div className="max-w-7xl mx-auto w-full space-y-8">
-          <div className="max-w-xl pointer-events-auto glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-5 border border-emerald-400/35">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3.5 py-1 text-xs font-semibold text-emerald-300">
-              <Tv className="w-3.5 h-3.5" />
-              <span>Meu IPTV 4K · Servidor Anti-Travamento</span>
+          <div className="max-w-xl pointer-events-auto glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
+              <Tv className="w-4 h-4" />
+              <span>Meu IPTV 4K · Home Theater Anti-Travamento</span>
             </div>
 
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
-              Assine meu{' '}
-              <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
-                IPTV 4K Ultra-Estável
-              </span>
+              Cinema, séries e esportes em 4K sem travar
             </h2>
 
-            <p className="text-sm text-slate-300/90 leading-relaxed">
-              +100.000 conteúdos entre canais ao vivo em 4K/FHD, filmes lançamentos, séries e
-              todos os esportes. Liberação em 5 minutos com suporte humano direto no WhatsApp.
+            <p className="text-sm text-zinc-300 leading-relaxed">
+              +100.000 conteúdos entre canais ao vivo 4K/FHD, filmes lançamentos, séries e todos os
+              esportes. Ativação em 5 minutos com suporte humano direto no WhatsApp.
             </p>
 
             <div className="flex flex-wrap gap-1.5">
               {IPTV_DEVICES.map((dev) => (
                 <span
                   key={dev}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/45 border border-white/10 text-[11px] text-slate-200"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/45 border border-white/10 text-[11px] text-zinc-200"
                 >
-                  <Wifi className="w-3 h-3 text-emerald-400" />
+                  <Wifi className="w-3 h-3 text-[#d6b27c]" />
                   {dev}
                 </span>
               ))}
@@ -581,7 +541,7 @@ export function WalkthroughSections({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-all"
               >
                 <PlayCircle className="w-4 h-4" />
                 Pedir Teste Grátis 4h
@@ -593,8 +553,8 @@ export function WalkthroughSections({
                   onClick={() => setIptvScreens(1)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     iptvScreens === 1
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-white text-zinc-950'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   1 Tela
@@ -604,8 +564,8 @@ export function WalkthroughSections({
                   onClick={() => setIptvScreens(2)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     iptvScreens === 2
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-white text-zinc-950'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   2 Telas
@@ -626,39 +586,37 @@ export function WalkthroughSections({
                 <div
                   key={plan.id}
                   className={`rounded-3xl p-5 flex flex-col justify-between transition-all hover:-translate-y-1 ${
-                    plan.popular
-                      ? 'glass-panel-glow border-emerald-400/55'
-                      : 'glass-panel border-white/10 hover:border-emerald-400/35'
+                    plan.popular ? 'glass-panel-glow' : 'glass-panel'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <h3 className="font-display text-lg font-bold text-white">{plan.name}</h3>
-                      <span className="text-[11px] font-mono-num text-slate-400">
+                      <span className="text-[11px] font-mono-num text-zinc-400">
                         {plan.cycleLabel}
                       </span>
                     </div>
 
                     {plan.savingsBadge && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 mb-3">
+                      <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/8 text-[#d6b27c] border border-[#d6b27c]/30 mb-3">
                         <ShieldCheck className="w-3 h-3" />
                         {plan.savingsBadge}
                       </div>
                     )}
 
                     <div className="flex items-baseline gap-1 pb-3 mb-3 border-b border-white/10">
-                      <span className="text-xs text-slate-400">R$</span>
+                      <span className="text-xs text-zinc-400">R$</span>
                       <span className="font-mono-num text-3xl font-bold text-white">{price}</span>
-                      <span className="text-xs text-slate-400">,00</span>
-                      <span className="ml-auto text-[10px] font-mono-num text-emerald-300">
+                      <span className="text-xs text-zinc-400">,00</span>
+                      <span className="ml-auto text-[10px] font-mono-num text-[#d6b27c]">
                         {plan.months > 1 ? `R$ ${perMonth}/mês` : `${iptvScreens} tela(s)`}
                       </span>
                     </div>
 
                     <ul className="space-y-1.5">
                       {plan.perks.map((p) => (
-                        <li key={p} className="flex items-start gap-2 text-xs text-slate-200/90">
-                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <li key={p} className="flex items-start gap-2 text-xs text-zinc-300">
+                          <Check className="w-3.5 h-3.5 text-[#d6b27c] shrink-0 mt-0.5" />
                           <span>{p}</span>
                         </li>
                       ))}
@@ -671,8 +629,8 @@ export function WalkthroughSections({
                     rel="noopener noreferrer"
                     className={`mt-5 w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
                       plan.popular
-                        ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                        : 'bg-white/10 hover:bg-emerald-500 hover:text-slate-950 text-white border border-white/10'
+                        ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950'
+                        : 'bg-white/10 hover:bg-white hover:text-zinc-950 text-white border border-white/10'
                     }`}
                   >
                     <Zap className="w-3.5 h-3.5" />
@@ -689,13 +647,12 @@ export function WalkthroughSections({
       <section
         id="contato"
         data-chapter-id="contato"
-        className="min-h-[105vh] flex items-center px-4 sm:px-8 py-24"
+        className="min-h-[105vh] flex items-center px-5 sm:px-10 py-24"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-start">
-          <div className="max-w-xl w-full pointer-events-auto glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-5 border border-cyan-400/35">
-            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-cyan-300">
-              <Sparkles className="w-4 h-4" />
-              <span>Final da Passarela 3D · Fale Comigo</span>
+          <div className="max-w-xl w-full pointer-events-auto glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-5">
+            <div className="text-xs font-mono-num uppercase tracking-widest text-[#d6b27c]">
+              Final da Galeria · Orçamento Direto
             </div>
 
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
@@ -712,14 +669,12 @@ export function WalkthroughSections({
                     onClick={() => setOrderStyleId(opt.id)}
                     className={`text-left px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
                       active
-                        ? 'bg-cyan-500/20 border-cyan-400/60 text-white font-bold'
-                        : 'bg-black/40 border-white/10 text-slate-300 hover:bg-white/5'
+                        ? 'bg-white/12 border-[#d6b27c]/60 text-white font-semibold'
+                        : 'bg-black/35 border-white/8 text-zinc-300 hover:bg-white/5'
                     }`}
                   >
                     <div>{opt.label}</div>
-                    <div className="text-[10px] font-mono-num text-cyan-300/80 mt-0.5">
-                      {opt.eta}
-                    </div>
+                    <div className="text-[10px] font-mono-num text-[#d6b27c] mt-0.5">{opt.eta}</div>
                   </button>
                 );
               })}
@@ -731,14 +686,14 @@ export function WalkthroughSections({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Seu nome ou marca (opcional)"
-                className="w-full rounded-xl bg-black/55 border border-white/12 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+                className="w-full rounded-xl bg-black/50 border border-white/12 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#d6b27c]/60"
               />
               <input
                 type="text"
                 value={clientNote}
                 onChange={(e) => setClientNote(e.target.value)}
                 placeholder="Sua ideia ou aparelho IPTV"
-                className="w-full rounded-xl bg-black/55 border border-white/12 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+                className="w-full rounded-xl bg-black/50 border border-white/12 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#d6b27c]/60"
               />
             </div>
 
@@ -747,7 +702,7 @@ export function WalkthroughSections({
                 href={buildWhatsAppUrl(buildOrderMessage())}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 shadow-xl shadow-emerald-500/20 transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-all"
               >
                 <Send className="w-4 h-4" />
                 Enviar no WhatsApp · {BRAND_INFO.whatsappDisplay}
@@ -756,15 +711,17 @@ export function WalkthroughSections({
                 href={BRAND_INFO.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl text-xs font-semibold bg-white/8 hover:bg-white/15 text-white border border-white/12 transition-all"
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/14 text-white border border-white/12 transition-all"
               >
-                <Github className="w-4 h-4 text-cyan-300" />
+                <Github className="w-4 h-4 text-zinc-300" />
                 GitHub
               </a>
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-              <span>© {new Date().getFullYear()} {BRAND_INFO.brandName}</span>
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-500">
+              <span>
+                © {new Date().getFullYear()} {BRAND_INFO.brandName}
+              </span>
               <span className="font-mono-num">Sites 3D · Sistemas · IPTV 4K</span>
             </div>
           </div>
