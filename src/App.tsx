@@ -8,14 +8,12 @@ import {
   CHAPTERS,
   buildWhatsAppUrl,
   type ChapterId,
-  type ShowcaseProject,
+  type GarmentType,
+  type SystemStyleId,
 } from './data/showcaseData';
 import { StudioScene3D } from './components/StudioScene3D';
 import { FloatingHeader } from './components/FloatingHeader';
-import { ProjectDemoModal } from './components/ProjectDemoModal';
-import { HeroAndSitesSection } from './components/sections/HeroAndSitesSection';
-import { SystemsAndIptvSection } from './components/sections/SystemsAndIptvSection';
-import { SimulatorAndFooterSection } from './components/sections/SimulatorAndFooterSection';
+import { WalkthroughSections } from './components/sections/WalkthroughSections';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +21,14 @@ export default function App() {
   const [activeChapterId, setActiveChapterId] = useState<ChapterId>('hero');
   const [scrollProgressPct, setScrollProgressPct] = useState<number>(0);
   const [isAutoRoll, setIsAutoRoll] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<ShowcaseProject | null>(null);
+
+  // Live Interactive 3D Showcase States
+  const [activeBookIndex, setActiveBookIndex] = useState<number>(0);
+  const [bookFlipTrigger, setBookFlipTrigger] = useState<number>(0);
+  const [activeAlbumIndex, setActiveAlbumIndex] = useState<number>(0);
+  const [activeGarmentType, setActiveGarmentType] = useState<GarmentType>('jacket');
+  const [activeGarmentColorIndex, setActiveGarmentColorIndex] = useState<number>(0);
+  const [activeSystemId, setActiveSystemId] = useState<SystemStyleId>('crm-pix');
 
   const scrollProgressRef = useRef<number>(0);
   const lenisRef = useRef<Lenis | null>(null);
@@ -33,10 +38,9 @@ export default function App() {
     autoRollRef.current = isAutoRoll;
   }, [isAutoRoll]);
 
-  // Initialize Lenis smooth scroll + GSAP ScrollTrigger sync + active chapter tracking
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -46,7 +50,7 @@ export default function App() {
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>('section[data-chapter-id]')
       );
-      const probeY = window.innerHeight * 0.4;
+      const probeY = window.innerHeight * 0.45;
       for (const sec of sections) {
         const rect = sec.getBoundingClientRect();
         if (rect.top <= probeY && rect.bottom >= probeY) {
@@ -73,7 +77,6 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     updateActiveChapter();
 
-    // Stop auto-roll automatically if user touches wheel/touch
     const stopAutoOnUserInput = () => {
       if (autoRollRef.current) setIsAutoRoll(false);
     };
@@ -90,7 +93,7 @@ export default function App() {
         if (window.scrollY >= maxScroll - 4) {
           setIsAutoRoll(false);
         } else {
-          window.scrollBy(0, 1.45);
+          window.scrollBy(0, 1.65);
         }
       }
     };
@@ -113,21 +116,23 @@ export default function App() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -16, duration: 1.25 });
+      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.45 });
     } else {
       target.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);
 
-  const activeChapterIndex =
-    CHAPTERS.find((c) => c.id === activeChapterId)?.index ?? 0;
-
   return (
     <div className="relative min-h-screen bg-[#05070e] text-slate-100">
-      {/* Fixed 3D WebGL Scrollytelling Studio Background */}
+      {/* Fullscreen Live 3D World: Close-up Face -> Pull-Back -> Character Walking Along 3D Corridor */}
       <StudioScene3D
         scrollProgressRef={scrollProgressRef}
-        activeChapterIndex={activeChapterIndex}
+        activeBookIndex={activeBookIndex}
+        bookFlipTrigger={bookFlipTrigger}
+        activeAlbumIndex={activeAlbumIndex}
+        activeGarmentType={activeGarmentType}
+        activeGarmentColorIndex={activeGarmentColorIndex}
+        activeSystemId={activeSystemId}
       />
 
       {/* Top Glass Header */}
@@ -139,8 +144,8 @@ export default function App() {
         onJumpToChapter={handleJumpToChapter}
       />
 
-      {/* Right Side Vertical Chapter Rail (Desktop) */}
-      <aside className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-2 glass-panel rounded-2xl p-2 border border-white/10">
+      {/* Right-Edge Chapter Rail (Desktop) */}
+      <aside className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-2 glass-panel rounded-2xl p-2 border border-white/10">
         {CHAPTERS.map((ch) => {
           const active = ch.id === activeChapterId;
           return (
@@ -172,26 +177,28 @@ export default function App() {
         })}
       </aside>
 
-      {/* Main Scrollable Foreground Content */}
-      <main className="relative z-10">
-        <HeroAndSitesSection
+      {/* Main Scrollable Sections Synced with Character's 3D Walk */}
+      <main>
+        <WalkthroughSections
+          activeBookIndex={activeBookIndex}
+          onSelectBook={setActiveBookIndex}
+          onFlipBookPage={() => setBookFlipTrigger((c) => c + 1)}
+          activeAlbumIndex={activeAlbumIndex}
+          onSelectAlbum={setActiveAlbumIndex}
+          activeGarmentType={activeGarmentType}
+          onSelectGarmentType={setActiveGarmentType}
+          activeGarmentColorIndex={activeGarmentColorIndex}
+          onSelectGarmentColor={setActiveGarmentColorIndex}
+          activeSystemId={activeSystemId}
+          onSelectSystemId={setActiveSystemId}
           onJumpToChapter={handleJumpToChapter}
-          onSelectProject={setSelectedProject}
         />
-        <SystemsAndIptvSection onSelectProject={setSelectedProject} />
-        <SimulatorAndFooterSection />
       </main>
 
-      {/* Interactive Project Demonstration Modal */}
-      <ProjectDemoModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
-
-      {/* Persistent Floating J.A Software WhatsApp Pill */}
+      {/* Floating WhatsApp Pill */}
       <a
         href={buildWhatsAppUrl(
-          'Olá J.A Software! Vi sua demonstração 3D e gostaria de falar sobre sites, sistemas ou IPTV.'
+          'Olá J.A Software! Vi sua demonstração 3D interativa e quero conversar sobre um projeto ou plano IPTV.'
         )}
         target="_blank"
         rel="noopener noreferrer"

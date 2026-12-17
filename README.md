@@ -1,26 +1,21 @@
-# J.A Software — Sistema de Demonstração 3D (Roll Scroll)
+# J.A Software — Demonstração 3D Interativa (Personagem Caminhando no Roll Scroll)
 
-Sistema interativo em modo escuro com experiência **3D Scrollytelling (Roll Scroll)**, personagem 3D personalizado criado a partir das fotos do criador, portfólio real de **Sites & WebGL**, **Sistemas Sob Medida** e vitrine completa de **Venda de IPTV 4K**.
+Experiência **3D Scrollytelling** em tema escuro onde um **personagem 3D articulado** (modelado a partir das fotos do criador) começa em close-up no rosto, afasta a câmera ao rolar e **caminha ao vivo** por uma passarela escura apresentando estilos interativos de sites 3D, sistemas sob medida e planos de IPTV 4K.
 
-## Destaques
+## Estações 3D na Caminhada
 
-- **Cena 3D Interativa em Tempo Real (`React Three Fiber` + `Three.js` + `Drei`)**: câmera cinematográfica sincronizada com a rolagem (`Lenis` + `GSAP ScrollTrigger`), estágio holográfico com avatar 3D, dispositivos 3D flutuantes, pilares de telemetria, arena 4K de IPTV e núcleo interativo.
-- **Avatar 3D Personalizado**: personagem 3D estilizado em iluminação escura (ciano + violeta) criado a partir das fotos reais, exibido em cartões holográficos com inclinação 3D e integrado à cena WebGL.
-- **Modo Auto-Roll (Apresentação Automática)**: botão no cabeçalho para rolagem cinematográfica contínua em apresentações e reuniões.
-- **Portfólio Real**: ENERGYCO 3D, TWO SQUARE, Point do Som PWA, ImóveisApp, Guia Comercial, Tropa do 22, CYMI Agendamento, Macedo & LM Frotas, IPTV Control Pro, Financeiro & Falcão Leenne, CestaMaster & Preço da Hora e PEDIDOS IPTV.
-- **Vitrine de Vendas IPTV 4K**: alternância de 1 ou 2 telas, planos Mensal/Trimestral/Semestral/Anual, catálogo VOD, compatibilidade de dispositivos e botões de Teste Grátis e Assinatura direto no WhatsApp.
-- **Simulador Interativo**: montagem rápida de briefing de projeto ou assinatura IPTV com envio automático para o WhatsApp.
+1. **Início (Close-Up no Rosto 3D -> Pull-Back)**: abertura dramática no rosto do personagem 3D com iluminação ciano/violeta; ao rolar, a câmera recua e ele começa a caminhar pela galeria.
+2. **Biblioteca & Catálogo 3D**: estante iluminada com livros em 3D e um livro aberto flutuando à frente **paginando ao vivo** (com botão para acelerar a virada e trocar edições).
+3. **Estúdio Musical 3D**: vitrola futurista com **disco de vinil 3D girando**, braço metálico, equalizador animado e **carrossel 3D de álbuns** selecionáveis em tempo real.
+4. **Loja de Roupas 3D (Showroom)**: arara cromada com peças penduradas e peça 3D girando em 360° no pedestal com troca ao vivo de modelo (**Jaqueta / Moletom / Camiseta**) e **cores do tecido**.
+5. **Sistemas & Dashboards 3D**: estação holográfica com pilares de KPIs 3D animados (CRM PIX, Lojas PWA, ERP & Mapas).
+6. **Arena Cinema 4K · Meu IPTV**: tela curva 4K em 3D com prisma Play flutuante, seletor de 1 ou 2 telas, planos e botão de Teste Grátis 4h direto no WhatsApp.
+7. **Final da Passarela · Orçamento Rápido**: personagem vira de frente no palco circular com montador de briefing para WhatsApp.
 
-## Como executar localmente
+## Scripts
 
 ```bash
 npm install
 npm run dev
-```
-
-## Build de produção
-
-```bash
 npm run build
-npm run preview
 ```
