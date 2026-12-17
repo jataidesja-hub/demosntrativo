@@ -3,8 +3,10 @@ import {
   ArrowDown,
   BookOpen,
   Check,
+  Cloud,
   Cpu,
   Disc3,
+  ExternalLink,
   Github,
   MessageCircle,
   PlayCircle,
@@ -18,61 +20,81 @@ import {
   Zap,
 } from 'lucide-react';
 import {
-  BOOK_EDITIONS,
   BRAND_INFO,
   GARMENT_COLORS,
-  GARMENT_STYLES,
   IPTV_DEVICES,
   IPTV_PLANS,
-  MUSIC_ALBUMS,
   QUICK_ORDER_STYLES,
   SYSTEM_STYLES,
   buildWhatsAppUrl,
+  type AlbumItem,
+  type BookItem,
   type ChapterId,
-  type GarmentType,
+  type GarmentItem,
   type SystemStyleId,
 } from '../../data/showcaseData';
+import { MusicPlayerPanel } from '../MusicPlayerPanel';
 
 export interface WalkthroughSectionsProps {
-  activeBookIndex: number;
-  onSelectBook: (index: number) => void;
+  books: BookItem[];
+  hoveredBookIndex: number;
+  onHoverBook: (index: number) => void;
+  onOpenBook: (book: BookItem) => void;
   onFlipBookPage: () => void;
+  albums: AlbumItem[];
   activeAlbumIndex: number;
+  isMusicPlaying: boolean;
   onSelectAlbum: (index: number) => void;
-  activeGarmentType: GarmentType;
-  onSelectGarmentType: (type: GarmentType) => void;
+  onMusicPlayingChange: (playing: boolean) => void;
+  garments: GarmentItem[];
+  activeGarmentIndex: number;
   activeGarmentColorIndex: number;
+  onSelectGarment: (index: number) => void;
   onSelectGarmentColor: (index: number) => void;
   activeSystemId: SystemStyleId;
   onSelectSystemId: (id: SystemStyleId) => void;
   onJumpToChapter: (id: ChapterId) => void;
+  driveCounts: { books: number; albums: number; garments: number };
+  isSyncingDrive: boolean;
+  onRefreshDrive: () => void;
 }
 
 export function WalkthroughSections({
-  activeBookIndex,
-  onSelectBook,
+  books,
+  hoveredBookIndex,
+  onHoverBook,
+  onOpenBook,
   onFlipBookPage,
+  albums,
   activeAlbumIndex,
+  isMusicPlaying,
   onSelectAlbum,
-  activeGarmentType,
-  onSelectGarmentType,
+  onMusicPlayingChange,
+  garments,
+  activeGarmentIndex,
   activeGarmentColorIndex,
+  onSelectGarment,
   onSelectGarmentColor,
   activeSystemId,
   onSelectSystemId,
   onJumpToChapter,
+  driveCounts,
+  isSyncingDrive,
+  onRefreshDrive,
 }: WalkthroughSectionsProps) {
   const [iptvScreens, setIptvScreens] = useState<1 | 2>(1);
   const [orderStyleId, setOrderStyleId] = useState<string>(QUICK_ORDER_STYLES[0].id);
   const [clientName, setClientName] = useState('');
   const [clientNote, setClientNote] = useState('');
 
-  const activeBook = BOOK_EDITIONS[activeBookIndex] ?? BOOK_EDITIONS[0];
-  const activeAlbum = MUSIC_ALBUMS[activeAlbumIndex] ?? MUSIC_ALBUMS[0];
-  const activeGarment =
-    GARMENT_STYLES.find((g) => g.id === activeGarmentType) ?? GARMENT_STYLES[0];
+  const safeBookIdx = Math.min(Math.max(0, hoveredBookIndex), Math.max(0, books.length - 1));
+  const activeBook = books[safeBookIdx] ?? books[0];
+
+  const safeGarmentIdx = Math.min(Math.max(0, activeGarmentIndex), Math.max(0, garments.length - 1));
+  const activeGarment = garments[safeGarmentIdx] ?? garments[0];
   const activeGarmentColor =
     GARMENT_COLORS[activeGarmentColorIndex] ?? GARMENT_COLORS[0];
+
   const activeSystem =
     SYSTEM_STYLES.find((s) => s.id === activeSystemId) ?? SYSTEM_STYLES[0];
   const selectedOrder =
@@ -80,7 +102,7 @@ export function WalkthroughSections({
 
   const buildOrderMessage = () => {
     return [
-      `Olá ${BRAND_INFO.brandName}! Vi sua demonstração 3D com personagem andando e quero saber mais:`,
+      `Olá ${BRAND_INFO.brandName}! Vi sua demonstração 3D interativa com Google Drive e quero saber mais:`,
       `• Estilo escolhido: ${selectedOrder.label}`,
       `• Prazo estimado: ${selectedOrder.eta}`,
       clientName.trim() ? `• Nome/Empresa: ${clientName.trim()}` : null,
@@ -100,38 +122,49 @@ export function WalkthroughSections({
       >
         <div className="max-w-7xl mx-auto w-full">
           <div className="max-w-lg pointer-events-auto glass-panel rounded-3xl p-6 sm:p-8 space-y-5 border border-cyan-400/25">
-            {/* Creator Mini Badge */}
-            <div className="flex items-center gap-3">
-              <img
-                src="/avatar/hero-3d.jpg"
-                alt={BRAND_INFO.creatorName}
-                className="w-11 h-11 rounded-2xl object-cover object-top border border-cyan-400/50 shadow-lg shadow-cyan-500/20"
-              />
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase tracking-widest text-cyan-300">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {BRAND_INFO.brandName} · Estúdio 3D
-                </div>
-                <div className="text-xs text-slate-400">
-                  Experiências WebGL · Sistemas · IPTV 4K
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/avatar/hero-3d.jpg"
+                  alt={BRAND_INFO.creatorName}
+                  className="w-11 h-11 rounded-2xl object-cover object-top border border-cyan-400/50 shadow-lg shadow-cyan-500/20"
+                />
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase tracking-widest text-cyan-300">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {BRAND_INFO.brandName} · Estúdio 3D
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    Sites 3D Realistas · Sistemas · IPTV 4K
+                  </div>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={onRefreshDrive}
+                title="Sincronizar pastas livros, musicas e roupas do Google Drive"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-mono-num text-cyan-200 cursor-pointer"
+              >
+                <RefreshCw className={`w-3 h-3 ${isSyncingDrive ? 'animate-spin' : ''}`} />
+                Drive
+              </button>
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl font-bold text-white leading-[1.08] tracking-tight">
               Sites em{' '}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400 bg-clip-text text-transparent">
-                3D Animado
+                3D Interativo
               </span>
               , Sistemas e{' '}
               <span className="text-emerald-300">IPTV 4K</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed">
-              Role a página devagar: a câmera afasta do meu rosto em 3D e meu personagem{' '}
-              <strong className="text-white">caminha ao vivo</strong> por diferentes estilos de
-              sites interativos — biblioteca paginando, disco de vinil girando, showroom de
-              roupas 3D, painéis e meu IPTV 4K.
+              Role a página: a câmera afasta do meu rosto em 3D e meu personagem{' '}
+              <strong className="text-white">caminha pela galeria</strong> apresentando
+              estante de livros PDF em 3D, discos musicais que tocam ao vivo, roupas reais em
+              3D, sistemas e meu IPTV 4K — tudo integrado ao seu Google Drive.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -154,224 +187,215 @@ export function WalkthroughSections({
               </button>
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono-num text-slate-400">
-              <span>SCROLL = PERSONAGEM ANDA EM 3D</span>
-              <span className="text-cyan-300 animate-pulse">● LIVE WEBGL</span>
+            <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400">
+              <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                <Cloud className="w-3.5 h-3.5" />
+                Drive: {driveCounts.books} PDFs · {driveCounts.albums} Álbuns · {driveCounts.garments} Roupas
+              </span>
+              <a
+                href={BRAND_INFO.driveRootUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+              >
+                Abrir Pasta <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 1: BIBLIOTECA & LIVRO 3D PAGINANDO (CARD ESQUERDA) ==================== */}
+      {/* ==================== CAPÍTULO 1: BIBLIOTECA & LIVROS PDF 3D ==================== */}
       <section
         id="biblioteca"
         data-chapter-id="biblioteca"
         className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-start">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5 border border-amber-400/30">
-            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-amber-300">
-              <BookOpen className="w-4 h-4" />
-              <span>Estilo 01 · Biblioteca & Catálogo 3D</span>
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-amber-400/30">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-amber-300">
+                <BookOpen className="w-4 h-4" />
+                <span>Biblioteca 3D · PDFs Reais</span>
+              </div>
+              <a
+                href={BRAND_INFO.driveFolders.livros}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-amber-200/80 hover:text-amber-200"
+              >
+                Pasta livros <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
 
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Estante e Livros 3D{' '}
-              <span className="text-amber-300">paginando ao vivo</span>
+              Estante expansível &{' '}
+              <span className="text-amber-300">prévia 3D no mouse</span>
             </h2>
 
-            <p className="text-sm text-slate-300/90 leading-relaxed">
-              {activeBook.pagesText}
+            <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+              Passe o mouse sobre qualquer livro na estante 3D ao lado (ou na lista abaixo) para
+              destacá-lo em 3D à frente e clique para <strong>abrir e folhear o PDF real</strong>.
+              A estante cresce automaticamente conforme você adiciona livros no Drive.
             </p>
 
-            {/* Edition Switcher */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-mono-num uppercase tracking-wider text-slate-400">
-                Trocar Estilo do Livro 3D na Tela:
-              </div>
-              <div className="grid grid-cols-1 gap-2">
-                {BOOK_EDITIONS.map((ed, idx) => {
-                  const active = idx === activeBookIndex;
-                  return (
-                    <button
-                      key={ed.id}
-                      type="button"
-                      onClick={() => onSelectBook(idx)}
-                      className={`text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                        active
-                          ? 'bg-white/10 border-amber-400/50 text-white'
-                          : 'bg-black/30 border-white/8 text-slate-300 hover:bg-white/5'
-                      }`}
-                    >
-                      <div>
-                        <div className="text-xs font-bold">{ed.title}</div>
-                        <div className="text-[11px] text-slate-400">{ed.subtitle}</div>
+            {/* Book Selector synced with 3D Hover Preview */}
+            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+              {books.map((bk, idx) => {
+                const active = idx === safeBookIdx;
+                return (
+                  <div
+                    key={bk.id}
+                    onMouseEnter={() => onHoverBook(idx)}
+                    onClick={() => onOpenBook(bk)}
+                    className={`px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      active
+                        ? 'bg-amber-500/15 border-amber-400/55 text-white'
+                        : 'bg-black/35 border-white/8 text-slate-300 hover:bg-white/6'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold truncate">{bk.title}</div>
+                      <div className="text-[10px] text-slate-400 truncate">
+                        {bk.source === 'drive' ? 'PDF Real · Google Drive' : bk.author || 'Amostra 3D'}
                       </div>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30"
-                        style={{ backgroundColor: ed.accentColor }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                    <span
+                      className="text-[10px] font-mono-num px-2 py-0.5 rounded-md shrink-0"
+                      style={{
+                        color: bk.accentColor,
+                        backgroundColor: `${bk.accentColor}1c`,
+                      }}
+                    >
+                      Abrir
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
+              {activeBook && (
+                <button
+                  type="button"
+                  onClick={() => onOpenBook(activeBook)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-all cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Abrir & Folhear Agora
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onFlipBookPage}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 text-white border border-white/12 transition-all cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Virar Página 3D
+                <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
+                Folhear 3D
               </button>
-              <a
-                href={buildWhatsAppUrl(
-                  'Olá J.A Software! Gostei muito do estilo de Site Biblioteca / Catálogo 3D paginando e quero um orçamento.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 text-white border border-white/12 transition-all"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-                Quero Esse Estilo
-              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 2: MÚSICA, VINIL GIRANDO & ÁLBUNS (CARD DIREITA) ==================== */}
+      {/* ==================== CAPÍTULO 2: MÚSICA, DISCOS 3D & PLAYER REAL ==================== */}
       <section
         id="musica"
         data-chapter-id="musica"
         className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-end">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5 border border-pink-400/30">
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-pink-400/30">
             <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-pink-400">
               <Disc3 className="w-4 h-4 animate-spin" style={{ animationDuration: '4s' }} />
-              <span>Estilo 02 · Estúdio Musical & Álbuns 3D</span>
+              <span>Estúdio Musical 3D · Álbuns & Player</span>
             </div>
 
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Disco de Vinil 3D girando &{' '}
-              <span className="text-pink-300">seleção de álbuns</span>
+              Álbuns em disco 3D{' '}
+              <span className="text-pink-300">que tocam ao vivo</span>
             </h2>
 
-            <p className="text-sm text-slate-300/90 leading-relaxed">
-              Perfeito para cantores, DJs, produtoras, podcasts e players web: clique nos álbuns
-              abaixo para ver a capa avançar em 3D, trocar a cor do vinil e acelerar o equalizador!
-            </p>
-
-            {/* Interactive Album Picker controlling 3D Turntable + Carousel */}
-            <div className="space-y-2">
-              {MUSIC_ALBUMS.map((album, idx) => {
-                const active = idx === activeAlbumIndex;
-                return (
-                  <button
-                    key={album.id}
-                    type="button"
-                    onClick={() => onSelectAlbum(idx)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                      active
-                        ? 'bg-white/12 border-pink-400/55 shadow-lg'
-                        : 'bg-black/35 border-white/8 hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 border border-white/25"
-                        style={{
-                          background: `radial-gradient(circle, ${album.color} 0%, #090d18 72%)`,
-                        }}
-                      >
-                        <span className="w-2 h-2 rounded-full bg-white" />
-                      </span>
-                      <div className="truncate">
-                        <div className="text-xs font-bold text-white truncate">{album.title}</div>
-                        <div className="text-[11px] text-slate-400 truncate">
-                          {album.artist} · {album.genre}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-mono-num text-slate-300 shrink-0">
-                      {album.bpm} BPM
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-mono-num" style={{ color: activeAlbum.color }}>
-                TOCANDO: {activeAlbum.title} ({activeAlbum.duration})
-              </span>
-              <a
-                href={buildWhatsAppUrl(
-                  'Olá J.A Software! Gostei do estilo de Site Musical 3D com disco de vinil e seleção de álbuns. Quero um orçamento!'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-500 hover:bg-pink-400 text-slate-950 transition-all"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                Quero Esse
-              </a>
-            </div>
+            <MusicPlayerPanel
+              albums={albums}
+              activeAlbumIndex={activeAlbumIndex}
+              isPlaying={isMusicPlaying}
+              onSelectAlbum={onSelectAlbum}
+              onPlayingChange={onMusicPlayingChange}
+              driveAlbumsCount={driveCounts.albums}
+            />
           </div>
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 3: LOJA DE ROUPAS 3D (CARD ESQUERDA) ==================== */}
+      {/* ==================== CAPÍTULO 3: LOJA DE ROUPAS 3D (FOTOS REAIS -> 3D) ==================== */}
       <section
         id="moda"
         data-chapter-id="moda"
         className="min-h-[120vh] flex items-center px-4 sm:px-8 py-20"
       >
         <div className="max-w-7xl mx-auto w-full flex justify-start">
-          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5 border border-sky-400/30">
-            <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-sky-400">
-              <Shirt className="w-4 h-4" />
-              <span>Estilo 03 · Loja de Roupas & E-Commerce 3D</span>
+          <div className="max-w-md w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-4 border border-sky-400/30">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-sky-400">
+                <Shirt className="w-4 h-4" />
+                <span>Showroom Moda 3D</span>
+              </div>
+              <a
+                href={BRAND_INFO.driveFolders.roupas}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[10px] font-mono-num text-sky-300 hover:text-sky-200"
+              >
+                Pasta roupas <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
 
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Showroom de Roupas{' '}
-              <span className="text-sky-300">em 360° interativo</span>
+              Fotos reais de roupas{' '}
+              <span className="text-sky-300">projetadas em 3D</span>
             </h2>
 
-            <p className="text-sm text-slate-300/90 leading-relaxed">
-              Seu cliente gira a peça em 3D, troca o modelo e testa cores ao vivo antes de fechar
-              o pedido. Experimente trocar abaixo e olhe a peça girando ao lado!
+            <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+              {driveCounts.garments > 0
+                ? `${driveCounts.garments} foto(s) real(is) carregada(s) do seu Google Drive com mapa de relevo 3D e rotação 360° sob iluminação de estúdio.`
+                : 'Envie fotos reais na pasta "roupas" do Drive: o sistema gera relevo 3D automático da peça girando em 360° e exibe toda a coleção na arara ao fundo.'}
             </p>
 
-            {/* Garment Model Switcher */}
-            <div className="grid grid-cols-3 gap-2">
-              {GARMENT_STYLES.map((g) => {
-                const active = g.id === activeGarmentType;
+            {/* Garment Collection Switcher (works for both Drive real photos & Demo pieces) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto">
+              {garments.map((g, idx) => {
+                const active = idx === safeGarmentIdx;
                 return (
                   <button
                     key={g.id}
                     type="button"
-                    onClick={() => onSelectGarmentType(g.id)}
-                    className={`px-2.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    onClick={() => onSelectGarment(idx)}
+                    className={`p-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 ${
                       active
-                        ? 'bg-sky-500/25 border-sky-400/60 text-sky-100'
-                        : 'bg-black/35 border-white/10 text-slate-400 hover:text-white'
+                        ? 'bg-sky-500/25 border-sky-400/60 text-white'
+                        : 'bg-black/35 border-white/10 text-slate-300 hover:bg-white/6'
                     }`}
                   >
-                    {g.id === 'jacket' ? 'Jaqueta' : g.id === 'hoodie' ? 'Moletom' : 'Camiseta'}
+                    {g.imageUrl ? (
+                      <img
+                        src={g.imageUrl}
+                        alt={g.name}
+                        className="w-8 h-8 rounded-lg object-cover shrink-0 border border-white/15"
+                      />
+                    ) : (
+                      <Shirt className="w-4 h-4 text-sky-300 shrink-0" />
+                    )}
+                    <span className="text-[11px] font-bold truncate">{g.name}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Live Fabric Color Swatches */}
+            {/* Spotlight / Fabric Color Swatches */}
             <div>
               <div className="flex items-center justify-between text-[11px] font-mono-num text-slate-400 mb-2">
-                <span>COR DO TECIDO 3D:</span>
+                <span>{activeGarment.source === 'drive' ? 'LUZ DE DESTAQUE:' : 'COR DO TECIDO 3D:'}</span>
                 <span className="text-white font-semibold">{activeGarmentColor.name}</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -398,20 +422,19 @@ export function WalkthroughSections({
               </div>
             </div>
 
-            {/* Selected Piece Info */}
             <div className="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-white">{activeGarment.name}</div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-white truncate">{activeGarment.name}</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">{activeGarment.tag}</div>
               </div>
-              <div className="font-mono-num font-bold text-base text-sky-300 shrink-0">
+              <div className="font-mono-num font-bold text-sm text-sky-300 shrink-0">
                 {activeGarment.price}
               </div>
             </div>
 
             <a
               href={buildWhatsAppUrl(
-                `Olá J.A Software! Adorei o estilo de Loja de Roupas 3D (testei ${activeGarment.name} na cor ${activeGarmentColor.name}). Quero criar uma vitrine 3D para minha marca!`
+                `Olá J.A Software! Gostei do Showroom de Roupas 3D (peça "${activeGarment.name}"). Quero montar uma loja 3D assim!`
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -424,7 +447,7 @@ export function WalkthroughSections({
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 4: SISTEMAS SOB MEDIDA (CARD DIREITA) ==================== */}
+      {/* ==================== CAPÍTULO 4: SISTEMAS SOB MEDIDA ==================== */}
       <section
         id="sistemas"
         data-chapter-id="sistemas"
@@ -434,7 +457,7 @@ export function WalkthroughSections({
           <div className="max-w-lg w-full pointer-events-auto glass-panel rounded-3xl p-6 sm:p-7 space-y-5 border border-violet-400/30">
             <div className="inline-flex items-center gap-2 text-xs font-mono-num uppercase tracking-widest text-violet-400">
               <Cpu className="w-4 h-4" />
-              <span>Estilo 04 · Sistemas Web & Dashboards Sob Medida</span>
+              <span>Estilo 04 · Sistemas Web & Dashboards</span>
             </div>
 
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
@@ -442,7 +465,6 @@ export function WalkthroughSections({
               <span className="text-violet-300">vendas, PIX e gestão</span>
             </h2>
 
-            {/* System Style Switcher controlling 3D KPI Pillars */}
             <div className="flex flex-wrap gap-1.5">
               {SYSTEM_STYLES.map((s) => {
                 const active = s.id === activeSystemId;
@@ -474,7 +496,6 @@ export function WalkthroughSections({
               </p>
             </div>
 
-            {/* Live KPIs */}
             <div className="grid grid-cols-3 gap-2.5">
               {activeSystem.kpis.map((kpi) => (
                 <div
@@ -523,7 +544,6 @@ export function WalkthroughSections({
         className="min-h-[130vh] flex flex-col justify-center px-4 sm:px-8 py-24"
       >
         <div className="max-w-7xl mx-auto w-full space-y-8">
-          {/* Top-Left Hero keeping 3D Cinema Arena visible on the right */}
           <div className="max-w-xl pointer-events-auto glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-5 border border-emerald-400/35">
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3.5 py-1 text-xs font-semibold text-emerald-300">
               <Tv className="w-3.5 h-3.5" />
@@ -567,7 +587,6 @@ export function WalkthroughSections({
                 Pedir Teste Grátis 4h
               </a>
 
-              {/* 1 Tela / 2 Telas Switch */}
               <div className="inline-flex p-1 rounded-xl bg-black/50 border border-white/12">
                 <button
                   type="button"
@@ -595,7 +614,6 @@ export function WalkthroughSections({
             </div>
           </div>
 
-          {/* 4 Compact Glass IPTV Plan Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pointer-events-auto">
             {IPTV_PLANS.map((plan) => {
               const price = iptvScreens === 1 ? plan.price1Screen : plan.price2Screens;
@@ -667,7 +685,7 @@ export function WalkthroughSections({
         </div>
       </section>
 
-      {/* ==================== CAPÍTULO 6: CONTATO & PEDIDO RÁPIDO (CARD ESQUERDA, PERSONAGEM NA DIREITA) ==================== */}
+      {/* ==================== CAPÍTULO 6: CONTATO & PEDIDO RÁPIDO ==================== */}
       <section
         id="contato"
         data-chapter-id="contato"

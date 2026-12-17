@@ -19,7 +19,7 @@ export interface ChapterMeta {
 export const CHAPTERS: ChapterMeta[] = [
   { id: 'hero', index: 0, label: 'Início', shortLabel: '01 · Rosto 3D', accent: '#22d3ee', zStop: 0 },
   { id: 'biblioteca', index: 1, label: 'Biblioteca 3D', shortLabel: '02 · Livros', accent: '#f59e0b', zStop: -11 },
-  { id: 'musica', index: 2, label: 'Álbuns & Vinil', shortLabel: '03 · Música', accent: '#ec4899', zStop: -22 },
+  { id: 'musica', index: 2, label: 'Discos & Álbuns', shortLabel: '03 · Música', accent: '#ec4899', zStop: -22 },
   { id: 'moda', index: 3, label: 'Loja 3D Moda', shortLabel: '04 · Roupas', accent: '#38bdf8', zStop: -33 },
   { id: 'sistemas', index: 4, label: 'Sistemas', shortLabel: '05 · Sistemas', accent: '#8b5cf6', zStop: -44 },
   { id: 'iptv', index: 5, label: 'Meu IPTV 4K', shortLabel: '06 · IPTV 4K', accent: '#10b981', zStop: -55 },
@@ -33,136 +33,278 @@ export const BRAND_INFO = {
   whatsappDisplay: '(74) 98116-5246',
   githubUrl: 'https://github.com/jataidesja-hub',
   repoUrl: 'https://github.com/jataidesja-hub/demosntrativo',
+  driveRootUrl:
+    'https://drive.google.com/drive/folders/1sfG-75qIYONXJ44a_BfQeLbONGjSihKa?usp=sharing',
+  driveFolders: {
+    livros: 'https://drive.google.com/drive/folders/1_1gOuPUnsDzlwx9h-nZBbGQEKRxmpbhv',
+    musicas: 'https://drive.google.com/drive/folders/1eCn2rmXz9EsP0QVuIyLWuNdJw7GZqOkr',
+    roupas: 'https://drive.google.com/drive/folders/18KU9eSAlinkGXEdv5ESoXbeJfP1wsbDV',
+  },
 };
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${BRAND_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/* ==================== ESTILO 01: BIBLIOTECA & LIVROS 3D ==================== */
-export interface BookEdition {
+/* ==================== ESTILO 01: BIBLIOTECA & LIVROS PDF 3D ==================== */
+export interface BookItem {
   id: string;
   title: string;
-  subtitle: string;
+  author?: string;
+  filename?: string;
+  coverUrl?: string | null;
+  pdfUrl?: string | null;
   coverColor: string;
   accentColor: string;
-  pagesText: string;
+  source: 'drive' | 'demo';
+  demoPages?: Array<{ heading: string; body: string; note?: string }>;
 }
 
-export const BOOK_EDITIONS: BookEdition[] = [
+export const DEFAULT_BOOKS: BookItem[] = [
   {
-    id: 'arquitetura-3d',
-    title: 'Catálogos Interativos 3D',
-    subtitle: 'Folheamento real em WebGL',
-    coverColor: '#1e3a5f',
+    id: 'demo-arquitetura',
+    title: 'Design Web 3D & WebGL',
+    author: 'J.A Software Edition',
+    coverColor: '#1b365d',
     accentColor: '#38bdf8',
-    pagesText: 'Ideal para revistas digitais, portfólios criativos, cardápios interativos e catálogos de produtos.',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Capítulo 01 · Experiências Imersivas',
+        body: 'Transforme qualquer PDF, catálogo ou e-book em uma biblioteca tridimensional interativa. Ao passar o mouse sobre a estante, o livro se destaca em 3D e abre para leitura realista.',
+        note: 'Envie seus PDFs na pasta "livros" do Google Drive para substituir automaticamente.',
+      },
+      {
+        heading: 'Capítulo 02 · Estante Expansível',
+        body: 'A estante em madeira escura e latão cresce dinamicamente de acordo com a quantidade de PDFs cadastrados no seu Google Drive — sem precisar mexer em código.',
+      },
+      {
+        heading: 'Capítulo 03 · Folheamento em 3D',
+        body: 'Cada página é renderizada em alta definição diretamente do arquivo PDF real, permitindo zoom, navegação por setas e leitura em página dupla como um livro físico.',
+      },
+      {
+        heading: 'Capítulo 04 · Ideal Para Seu Negócio',
+        body: 'Perfeito para editoras, infoprodutores, catálogos de móveis, cardápios premium, apresentações comerciais e portfólios interativos.',
+      },
+    ],
   },
   {
-    id: 'editorial-luxo',
-    title: 'Bibliotecas & E-Books',
-    subtitle: 'Estante navegável em 3D',
-    coverColor: '#4c1d95',
-    accentColor: '#c084fc',
-    pagesText: 'Perfeito para infoprodutores, escolas, editoras e autores que querem uma vitrine memorável.',
+    id: 'demo-catalogo',
+    title: 'Catálogo Luxo 2026',
+    author: 'Coleção Interativa',
+    coverColor: '#4c1d3d',
+    accentColor: '#f472b6',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Lookbook Digital em 3D',
+        body: 'Apresente coleções inteiras com capas realistas em couro/linho, textura de papel e navegação suave no desktop ou celular.',
+      },
+      {
+        heading: 'Integração Direta ao WhatsApp',
+        body: 'Enquanto o cliente folheia seu catálogo, ele pode clicar para pedir orçamento ou finalizar a compra direto no seu WhatsApp.',
+      },
+    ],
   },
   {
-    id: 'storytelling',
-    title: 'História da Sua Marca',
-    subtitle: 'Experiência Roll-Scroll',
-    coverColor: '#78350f',
+    id: 'demo-sistemas',
+    title: 'Guia de Sistemas & PIX',
+    author: 'Engenharia Full-Stack',
+    coverColor: '#0f3d3e',
+    accentColor: '#34d399',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Automação Empresarial',
+        body: 'Painéis sob medida com banco de dados em nuvem, controle de mensalidades, emissão de comprovantes e cobrança PIX em 1 clique.',
+      },
+      {
+        heading: 'Escalabilidade na Vercel',
+        body: 'Deploy instantâneo, carregamento abaixo de 1 segundo e arquitetura moderna preparada para crescer junto com sua operação.',
+      },
+    ],
+  },
+  {
+    id: 'demo-cinema',
+    title: 'Manual Streaming 4K',
+    author: 'Guia IPTV Ultra',
+    coverColor: '#5c2d0c',
     accentColor: '#fbbf24',
-    pagesText: 'Transforme a apresentação da sua empresa em um livro vivo que abre e pagina conforme o cliente rola.',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Qualidade 4K HDR Sem Travar',
+        body: 'Compatível com Smart TVs Samsung, LG, Android TV, TV Box, Fire Stick, celulares e computadores com suporte humano imediato.',
+      },
+      {
+        heading: 'Peça seu Teste Grátis',
+        body: 'Experimente por 4 horas sem compromisso e conheça a grade completa de filmes, séries e esportes ao vivo.',
+      },
+    ],
+  },
+  {
+    id: 'demo-arte',
+    title: 'Estética Dark Obsidian',
+    author: 'UI / UX Studio',
+    coverColor: '#2e1065',
+    accentColor: '#c084fc',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Iluminação Cinematográfica',
+        body: 'Materiais fisicamente realistas (PBR), reflexos metálicos suaves e contrastes escuros projetados para transmitir alto valor percebido.',
+      },
+      {
+        heading: 'Pronto Para Seus PDFs',
+        body: 'Basta subir seus PDFs na pasta Google Drive "livros" e clicar em Sincronizar Drive para vê-los imediatamente na estante 3D.',
+      },
+    ],
+  },
+  {
+    id: 'demo-negocios',
+    title: 'Estratégia Digital Pro',
+    author: 'J.A Consulting',
+    coverColor: '#1f2937',
+    accentColor: '#94a3b8',
+    source: 'demo',
+    demoPages: [
+      {
+        heading: 'Presença Digital Memorável',
+        body: 'Um site 3D interativo retém a atenção do visitante por muito mais tempo e diferencia sua marca de qualquer concorrente comum.',
+      },
+      {
+        heading: 'Comece Hoje Mesmo',
+        body: 'Fale com a J.A Software no WhatsApp para desenhar uma experiência exclusiva para o seu negócio.',
+      },
+    ],
   },
 ];
 
-/* ==================== ESTILO 02: MÚSICA, VINIL & ÁLBUNS 3D ==================== */
-export interface MusicAlbum {
+/* ==================== ESTILO 02: MÚSICAS, DISCOS 3D & SPOTIFY/YT ==================== */
+export interface TrackItem {
+  id: string;
+  title: string;
+  artist: string;
+  duration?: string;
+  streamUrl?: string | null;
+  demoFreqs?: number[];
+}
+
+export interface AlbumItem {
   id: string;
   title: string;
   artist: string;
   genre: string;
-  duration: string;
+  coverUrl?: string | null;
   color: string;
   secondaryColor: string;
   bpm: number;
+  source: 'drive' | 'demo';
+  tracks: TrackItem[];
 }
 
-export const MUSIC_ALBUMS: MusicAlbum[] = [
+export const DEFAULT_ALBUMS: AlbumItem[] = [
   {
-    id: 'neon-midnight',
+    id: 'demo-neon',
     title: 'NEON MIDNIGHT',
-    artist: 'Studio Synth · Vol. 01',
-    genre: 'Electronic / Darkwave',
-    duration: '03:48',
+    artist: 'Studio Synth · Edição Vinil',
+    genre: 'Synthwave / Darkwave',
     color: '#ec4899',
     secondaryColor: '#8b5cf6',
-    bpm: 124,
+    bpm: 118,
+    source: 'demo',
+    tracks: [
+      { id: 'd1-1', title: 'Midnight Drive (Preview Synth)', artist: 'Studio Synth', duration: '03:42', demoFreqs: [220, 261.63, 329.63, 392] },
+      { id: 'd1-2', title: 'Obsidian Horizon', artist: 'Studio Synth', duration: '04:08', demoFreqs: [196, 246.94, 293.66, 392] },
+      { id: 'd1-3', title: 'Cyber Reflections', artist: 'Studio Synth', duration: '03:19', demoFreqs: [246.94, 293.66, 369.99, 440] },
+    ],
   },
   {
-    id: 'obsidian-trap',
+    id: 'demo-obsidian',
     title: 'OBSIDIAN FLOW',
-    artist: 'J.A Beats · Deluxe',
+    artist: 'J.A Beats · Deluxe CD',
     genre: 'Trap / Bass 808',
-    duration: '02:56',
     color: '#22d3ee',
     secondaryColor: '#0284c7',
-    bpm: 140,
+    bpm: 136,
+    source: 'demo',
+    tracks: [
+      { id: 'd2-1', title: 'Dark Mode 808', artist: 'J.A Beats', duration: '02:54', demoFreqs: [146.83, 174.61, 220, 293.66] },
+      { id: 'd2-2', title: 'Studio Pulse', artist: 'J.A Beats', duration: '03:12', demoFreqs: [164.81, 196, 246.94, 329.63] },
+      { id: 'd2-3', title: 'Night Vision', artist: 'J.A Beats', duration: '02:47', demoFreqs: [130.81, 164.81, 196, 261.63] },
+    ],
   },
   {
-    id: 'solar-groove',
+    id: 'demo-gold',
     title: 'GOLD VINYL',
     artist: 'Acoustic Sessions',
     genre: 'Lo-Fi / Soul Groove',
-    duration: '04:12',
     color: '#f59e0b',
     secondaryColor: '#ea580c',
-    bpm: 96,
+    bpm: 94,
+    source: 'demo',
+    tracks: [
+      { id: 'd3-1', title: 'Warm Coffee Groove', artist: 'Acoustic Sessions', duration: '04:15', demoFreqs: [261.63, 329.63, 392, 493.88] },
+      { id: 'd3-2', title: 'Velvet Evening', artist: 'Acoustic Sessions', duration: '03:50', demoFreqs: [220, 261.63, 329.63, 440] },
+    ],
   },
   {
-    id: 'cyber-pulse',
+    id: 'demo-emerald',
     title: 'EMERALD PULSE',
     artist: 'Club Live 4K',
-    genre: 'House / Deep Tech',
-    duration: '05:04',
+    genre: 'Deep House / Tech',
     color: '#10b981',
     secondaryColor: '#06b6d4',
-    bpm: 128,
+    bpm: 126,
+    source: 'demo',
+    tracks: [
+      { id: 'd4-1', title: 'Deep Emerald', artist: 'Club Live 4K', duration: '05:02', demoFreqs: [174.61, 220, 261.63, 349.23] },
+      { id: 'd4-2', title: 'Afterhours 4K', artist: 'Club Live 4K', duration: '04:41', demoFreqs: [196, 246.94, 293.66, 392] },
+    ],
   },
 ];
 
-/* ==================== ESTILO 03: LOJA DE ROUPAS / MODA 3D ==================== */
+/* ==================== ESTILO 03: LOJA DE ROUPAS 3D (FOTOS REAIS -> 3D) ==================== */
 export type GarmentType = 'jacket' | 'hoodie' | 'tshirt';
 
-export interface GarmentStyle {
-  id: GarmentType;
+export interface GarmentItem {
+  id: string;
   name: string;
   tag: string;
   price: string;
-  desc: string;
+  garmentType: GarmentType;
+  imageUrl?: string | null;
+  source: 'drive' | 'demo';
+  desc?: string;
 }
 
-export const GARMENT_STYLES: GarmentStyle[] = [
+export const DEFAULT_GARMENTS: GarmentItem[] = [
   {
-    id: 'jacket',
+    id: 'demo-jacket',
     name: 'Jaqueta Tech Obsidian',
     tag: 'Coleção Street 3D',
     price: 'R$ 349,90',
-    desc: 'Modelagem estruturada com visualização 360° em tempo real direto no navegador.',
+    garmentType: 'jacket',
+    source: 'demo',
+    desc: 'Couro fosco estruturado com relevo 3D e visualização 360° sob iluminação de estúdio.',
   },
   {
-    id: 'hoodie',
+    id: 'demo-hoodie',
     name: 'Moletom Oversized Cyber',
     tag: 'Drop Exclusivo',
     price: 'R$ 269,90',
-    desc: 'Capuz volumoso, textura fosca e troca instantânea de cores para o cliente testar.',
+    garmentType: 'hoodie',
+    source: 'demo',
+    desc: 'Tecido encorpado com capuz 3D, caimento real e troca instantânea de cores.',
   },
   {
-    id: 'tshirt',
+    id: 'demo-tshirt',
     name: 'Camiseta Heavy Essential',
     tag: 'Linha Premium',
     price: 'R$ 139,90',
-    desc: 'Visualização limpa para vitrines de marcas de roupa, dropshipping e e-commerces.',
+    garmentType: 'tshirt',
+    source: 'demo',
+    desc: 'Envie fotos reais na pasta "roupas" do Drive para projetá-las em 3D com relevo automático.',
   },
 ];
 
@@ -322,9 +464,9 @@ export const IPTV_DEVICES = [
 
 export const QUICK_ORDER_STYLES = [
   { id: 'site-3d-avatar', label: 'Site 3D com Personagem + Roll Scroll', eta: '10 a 18 dias' },
-  { id: 'site-biblioteca', label: 'Site Biblioteca / Catálogo 3D Paginando', eta: '7 a 14 dias' },
-  { id: 'site-musica', label: 'Site Musical 3D com Vinil & Álbuns', eta: '7 a 14 dias' },
-  { id: 'loja-moda-3d', label: 'Loja de Roupas / E-commerce 3D Interativo', eta: '10 a 18 dias' },
+  { id: 'site-biblioteca', label: 'Biblioteca 3D com PDFs do Google Drive', eta: '7 a 14 dias' },
+  { id: 'site-musica', label: 'Estúdio Musical 3D (Vinil/CD + Drive/Spotify)', eta: '7 a 14 dias' },
+  { id: 'loja-moda-3d', label: 'Loja de Roupas 3D com Fotos Reais', eta: '10 a 18 dias' },
   { id: 'sistema-sob-medida', label: 'Sistema Web / Painel Admin / Cobrança PIX', eta: '10 a 25 dias' },
   { id: 'iptv-4k', label: 'Assinatura IPTV 4K + Teste Grátis 4h', eta: 'Ativação em 5 min' },
 ];

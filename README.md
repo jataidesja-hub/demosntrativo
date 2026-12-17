@@ -1,21 +1,16 @@
-# J.A Software — Demonstração 3D Interativa (Personagem Caminhando no Roll Scroll)
+# J.A Software — Demonstração 3D Realista + Google Drive Ao Vivo
 
-Experiência **3D Scrollytelling** em tema escuro onde um **personagem 3D articulado** (modelado a partir das fotos do criador) começa em close-up no rosto, afasta a câmera ao rolar e **caminha ao vivo** por uma passarela escura apresentando estilos interativos de sites 3D, sistemas sob medida e planos de IPTV 4K.
+Experiência **3D Scrollytelling** em tema escuro com **personagem 3D articulado** caminhando ao rolar o scroll, estúdio PBR realista com iluminação HDRI local, integração ao vivo com o Google Drive (`livros`, `musicas`, `roupas`), leitor flipbook de PDFs reais, player de música + Spotify/YouTube e showroom de roupas reais projetadas em 3D.
 
-## Estações 3D na Caminhada
+## Integração Automática com seu Google Drive
 
-1. **Início (Close-Up no Rosto 3D -> Pull-Back)**: abertura dramática no rosto do personagem 3D com iluminação ciano/violeta; ao rolar, a câmera recua e ele começa a caminhar pela galeria.
-2. **Biblioteca & Catálogo 3D**: estante iluminada com livros em 3D e um livro aberto flutuando à frente **paginando ao vivo** (com botão para acelerar a virada e trocar edições).
-3. **Estúdio Musical 3D**: vitrola futurista com **disco de vinil 3D girando**, braço metálico, equalizador animado e **carrossel 3D de álbuns** selecionáveis em tempo real.
-4. **Loja de Roupas 3D (Showroom)**: arara cromada com peças penduradas e peça 3D girando em 360° no pedestal com troca ao vivo de modelo (**Jaqueta / Moletom / Camiseta**) e **cores do tecido**.
-5. **Sistemas & Dashboards 3D**: estação holográfica com pilares de KPIs 3D animados (CRM PIX, Lojas PWA, ERP & Mapas).
-6. **Arena Cinema 4K · Meu IPTV**: tela curva 4K em 3D com prisma Play flutuante, seletor de 1 ou 2 telas, planos e botão de Teste Grátis 4h direto no WhatsApp.
-7. **Final da Passarela · Orçamento Rápido**: personagem vira de frente no palco circular com montador de briefing para WhatsApp.
+Pasta raiz configurada em `api/drive.js`:
+`https://drive.google.com/drive/folders/1sfG-75qIYONXJ44a_BfQeLbONGjSihKa`
 
-## Scripts
+- **`livros/`**: envie seus arquivos `.pdf` (opcionalmente uma imagem com o mesmo nome para capa customizada). A estante 3D cresce automaticamente conforme a quantidade de livros; ao passar o mouse surge a prévia 3D à frente e ao clicar abre o leitor de página dupla para folhear o PDF real.
+- **`musicas/`**: envie pastas de álbuns (com arquivos `.mp3`/`.wav`/`.m4a` + imagem de capa opcional) ou faixas soltas. Cada álbum aparece em formato de disco 3D iridescente/vinil e abre as faixas para tocar ao vivo — além da aba integrada para colar links do **Spotify** ou **YouTube**.
+- **`roupas/`**: envie fotos reais de roupas (`.jpg`, `.png`, `.webp`). O sistema gera mapa de relevo 3D a partir da própria foto, projeta a peça curvada em 3D girando 360° no pedestal e exibe a coleção na arara ao fundo.
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+## Deploy na Vercel
+
+Basta importar este repositório na Vercel — as rotas `/api/drive`, `/api/media` e `/api/stream` (Vercel Edge Functions) funcionam automaticamente sem exigir chave de API enquanto a pasta do Google Drive estiver compartilhada como *"Qualquer pessoa com o link (Leitor)"*.

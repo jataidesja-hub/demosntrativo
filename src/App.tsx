@@ -7,13 +7,15 @@ import {
   BRAND_INFO,
   CHAPTERS,
   buildWhatsAppUrl,
+  type BookItem,
   type ChapterId,
-  type GarmentType,
   type SystemStyleId,
 } from './data/showcaseData';
+import { useDriveCatalog } from './services/driveSync';
 import { StudioScene3D } from './components/StudioScene3D';
 import { FloatingHeader } from './components/FloatingHeader';
 import { WalkthroughSections } from './components/sections/WalkthroughSections';
+import { PdfFlipbookModal } from './components/PdfFlipbookModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,12 +24,27 @@ export default function App() {
   const [scrollProgressPct, setScrollProgressPct] = useState<number>(0);
   const [isAutoRoll, setIsAutoRoll] = useState<boolean>(false);
 
-  // Live Interactive 3D Showcase States
-  const [activeBookIndex, setActiveBookIndex] = useState<number>(0);
+  // Live Google Drive Catalog Sync (livros, musicas, roupas)
+  const {
+    loading: isSyncingDrive,
+    books,
+    albums,
+    garments,
+    driveCounts,
+    refresh: refreshDrive,
+  } = useDriveCatalog();
+
+  // Interactive 3D Showcase States
+  const [hoveredBookIndex, setHoveredBookIndex] = useState<number>(0);
   const [bookFlipTrigger, setBookFlipTrigger] = useState<number>(0);
+  const [openBook, setOpenBook] = useState<BookItem | null>(null);
+
   const [activeAlbumIndex, setActiveAlbumIndex] = useState<number>(0);
-  const [activeGarmentType, setActiveGarmentType] = useState<GarmentType>('jacket');
+  const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(false);
+
+  const [activeGarmentIndex, setActiveGarmentIndex] = useState<number>(0);
   const [activeGarmentColorIndex, setActiveGarmentColorIndex] = useState<number>(0);
+
   const [activeSystemId, setActiveSystemId] = useState<SystemStyleId>('crm-pix');
 
   const scrollProgressRef = useRef<number>(0);
@@ -124,14 +141,22 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#05070e] text-slate-100">
-      {/* Fullscreen Live 3D World: Close-up Face -> Pull-Back -> Character Walking Along 3D Corridor */}
+      {/* Photorealistic Live 3D World */}
       <StudioScene3D
         scrollProgressRef={scrollProgressRef}
-        activeBookIndex={activeBookIndex}
+        books={books}
+        hoveredBookIndex={hoveredBookIndex}
         bookFlipTrigger={bookFlipTrigger}
+        onHoverBook={setHoveredBookIndex}
+        onOpenBook={setOpenBook}
+        albums={albums}
         activeAlbumIndex={activeAlbumIndex}
-        activeGarmentType={activeGarmentType}
+        isMusicPlaying={isMusicPlaying}
+        onSelectAlbum={setActiveAlbumIndex}
+        garments={garments}
+        activeGarmentIndex={activeGarmentIndex}
         activeGarmentColorIndex={activeGarmentColorIndex}
+        onSelectGarment={setActiveGarmentIndex}
         activeSystemId={activeSystemId}
       />
 
@@ -177,28 +202,40 @@ export default function App() {
         })}
       </aside>
 
-      {/* Main Scrollable Sections Synced with Character's 3D Walk */}
+      {/* Main Scrollable Foreground Controls */}
       <main>
         <WalkthroughSections
-          activeBookIndex={activeBookIndex}
-          onSelectBook={setActiveBookIndex}
+          books={books}
+          hoveredBookIndex={hoveredBookIndex}
+          onHoverBook={setHoveredBookIndex}
+          onOpenBook={setOpenBook}
           onFlipBookPage={() => setBookFlipTrigger((c) => c + 1)}
+          albums={albums}
           activeAlbumIndex={activeAlbumIndex}
+          isMusicPlaying={isMusicPlaying}
           onSelectAlbum={setActiveAlbumIndex}
-          activeGarmentType={activeGarmentType}
-          onSelectGarmentType={setActiveGarmentType}
+          onMusicPlayingChange={setIsMusicPlaying}
+          garments={garments}
+          activeGarmentIndex={activeGarmentIndex}
           activeGarmentColorIndex={activeGarmentColorIndex}
+          onSelectGarment={setActiveGarmentIndex}
           onSelectGarmentColor={setActiveGarmentColorIndex}
           activeSystemId={activeSystemId}
           onSelectSystemId={setActiveSystemId}
           onJumpToChapter={handleJumpToChapter}
+          driveCounts={driveCounts}
+          isSyncingDrive={isSyncingDrive}
+          onRefreshDrive={refreshDrive}
         />
       </main>
+
+      {/* Realistic 2-Page PDF Flipbook Reader Modal */}
+      <PdfFlipbookModal book={openBook} onClose={() => setOpenBook(null)} />
 
       {/* Floating WhatsApp Pill */}
       <a
         href={buildWhatsAppUrl(
-          'Olá J.A Software! Vi sua demonstração 3D interativa e quero conversar sobre um projeto ou plano IPTV.'
+          'Olá J.A Software! Vi sua demonstração 3D interativa com Google Drive e quero conversar.'
         )}
         target="_blank"
         rel="noopener noreferrer"
