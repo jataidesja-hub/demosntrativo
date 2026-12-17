@@ -1,0 +1,34 @@
+{
+  "name": "ja-software-demonstracao-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sistema de Demonstração 3D Scrollytelling — J.A Software (Sites, Sistemas Sob Medida & IPTV 4K)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.8",
+    "@react-three/fiber": "^9.1.2",
+    "@tailwindcss/vite": "^4.1.4",
+    "framer-motion": "^12.7.4",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.1",
+    "lucide-react": "^0.503.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.175.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.2"
+  }
+}
